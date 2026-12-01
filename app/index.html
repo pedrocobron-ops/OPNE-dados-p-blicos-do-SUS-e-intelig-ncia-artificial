@@ -2,175 +2,249 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap">
 <style>
-/* Layout: app de uma coluna (máx. 480px), telas trocadas pela barra inferior; um passo por tela no questionário */
+/* Layout: app móvel de uma coluna (máx. 480px) com barra superior fixa, barra de abas inferior e pilha de telas por hash */
 :root {
-  --bg: #F1F5F4; --surface: #FFFFFF; --ink: #15302F; --muted: #4C6462; --line: #D3DFDD;
-  --teal: #0F6E6E; --teal-ink: #FFFFFF; --teal-weak: #DCEDEB;
-  --amber: #C9730F; --amber-weak: #FBEAD3;
-  --red: #A8261E; --red-weak: #FBE3E1; --fac: #3F7FB0; --ong: #9B3468;
-  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --nav-h: 64px;
+  --bg: #F2F5F4; --surface: #FFFFFF; --surface-2: #E9EFEE; --ink: #142B2A; --muted: #4E6563; --line: #D2DEDC;
+  --brand: #0B5D5E; --brand-ink: #FFFFFF; --brand-soft: #D8EBE9; --brand-deep: #073F40;
+  --accent: #C97A12; --accent-soft: #FCEBD2;
+  --danger: #A3241C; --danger-soft: #FBE2DF;
+  --fac: #3F7FB0; --ong: #9B3468;
+  --display: "Lexend", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs: 17px; --bar-h: 56px; --tab-h: 64px; --radius: 16px;
+  --shadow: 0 1px 2px rgba(10, 40, 40, .06), 0 4px 14px rgba(10, 40, 40, .06);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0E1918; --surface: #162524; --ink: #E4EFEE; --muted: #9BB2B0; --line: #29403E;
-  --teal: #4DB3AC; --teal-ink: #062120; --teal-weak: #173836;
-  --amber: #F0A847; --amber-weak: #3A2A12;
-  --red: #F2B8B5; --red-weak: #3D1C1A; --fac: #7FB4DC; --ong: #E08AB5; color-scheme: dark } }
+  --bg: #0D1817; --surface: #152322; --surface-2: #1B2D2C; --ink: #E3EEED; --muted: #9AB0AE; --line: #284039;
+  --brand: #4FB3AB; --brand-ink: #04201F; --brand-soft: #173A38; --brand-deep: #9ED8D2;
+  --accent: #F0AA4B; --accent-soft: #3A2A12; --danger: #F2B8B5; --danger-soft: #3D1C1A;
+  --fac: #7FB4DC; --ong: #E08AB5; --shadow: none; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0E1918; --surface: #162524; --ink: #E4EFEE; --muted: #9BB2B0; --line: #29403E;
-  --teal: #4DB3AC; --teal-ink: #062120; --teal-weak: #173836;
-  --amber: #F0A847; --amber-weak: #3A2A12;
-  --red: #F2B8B5; --red-weak: #3D1C1A; --fac: #7FB4DC; --ong: #E08AB5; color-scheme: dark }
+  --bg: #0D1817; --surface: #152322; --surface-2: #1B2D2C; --ink: #E3EEED; --muted: #9AB0AE; --line: #284039;
+  --brand: #4FB3AB; --brand-ink: #04201F; --brand-soft: #173A38; --brand-deep: #9ED8D2;
+  --accent: #F0AA4B; --accent-soft: #3A2A12; --danger: #F2B8B5; --danger-soft: #3D1C1A;
+  --fac: #7FB4DC; --ong: #E08AB5; --shadow: none; color-scheme: dark }
+:root.grande { --fs: 20px; }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.45; }
-.app { max-width: 480px; margin: 0 auto; min-height: 100%;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); }
-h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
-h1 { font-size: 1.65rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.05rem; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: var(--fs); line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 1.55em; font-weight: 700; } h2 { font-size: 1.22em; font-weight: 600; } h3 { font-size: 1.02em; font-weight: 600; }
 p { margin: 0; }
-button, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-a { color: var(--teal); }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--brand); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 4px 12px; }
-.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
-.marca svg { width: 30px; height: 30px; flex: none; }
-.selo { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); background: var(--amber-weak); padding: 3px 8px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
+/* Barra superior */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.barra-topo { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--surface); border-bottom: 1px solid var(--line); }
+.barra-topo .in { max-width: 480px; margin: 0 auto; height: var(--bar-h); display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
+  padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.barra-topo .titulo { text-align: center; font-family: var(--display); font-weight: 600; font-size: 1.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icone-btn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); }
+.icone-btn:active { background: var(--surface-2); }
+.marca { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.marca svg { width: 26px; height: 26px; }
 
-.tela { display: flex; flex-direction: column; gap: 16px; }
-.bloco { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+/* Conteúdo */
+main { max-width: 480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px calc(var(--tab-h) + 28px + env(safe-area-inset-bottom, 0px)); }
+.tela { display: flex; flex-direction: column; gap: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tela.entra { animation: entra .22s cubic-bezier(.2,.8,.2,1); }
+  .tela.volta { animation: volta .22s cubic-bezier(.2,.8,.2,1); }
+  @keyframes entra { from { transform: translateX(18px); opacity: .6; } to { transform: none; opacity: 1; } }
+  @keyframes volta { from { transform: translateX(-18px); opacity: .6; } to { transform: none; opacity: 1; } }
+}
 .muted { color: var(--muted); }
-.pequeno { font-size: .86rem; }
-.rotulo { font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.peq { font-size: .86em; }
+.eyebrow { font-size: .74em; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.cartao { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+.secao { display: flex; flex-direction: column; gap: 10px; }
+.secao-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.link { color: var(--brand); font-weight: 700; text-decoration: none; font-size: .92em; }
 
-.abertura { padding: 20px 18px; border-radius: 18px; background: var(--teal); color: var(--teal-ink); display: flex; flex-direction: column; gap: 14px; }
-.abertura p { opacity: .92; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 18px; border-radius: 12px; border: 0; font-weight: 700; text-align: center; text-decoration: none; }
-.btn-claro { background: var(--surface); color: var(--teal); }
-.btn-principal { background: var(--teal); color: var(--teal-ink); }
-.btn-borda { background: transparent; border: 2px solid var(--teal); color: var(--teal); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 20px; border-radius: 14px; font-weight: 700; text-align: center; text-decoration: none; font-family: var(--body); }
+.btn-pri { background: var(--brand); color: var(--brand-ink); }
+.btn-sec { background: var(--brand-soft); color: var(--brand-deep); }
+.btn-borda { border: 2px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn-claro { background: var(--surface); color: var(--brand); }
 .btn-bloco { width: 100%; }
-.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(.985); }
+.acoes-fim { display: flex; flex-direction: column; gap: 10px; }
 
-.casos { display: grid; gap: 10px; }
-.caso { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-.caso strong { font-size: 1rem; }
-.atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.atalho { text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 6px; min-height: 96px; }
-.atalho svg { width: 26px; height: 26px; color: var(--teal); }
+/* Herói */
+.heroi { background: var(--brand); color: var(--brand-ink); border-radius: 22px; padding: 22px 20px; display: grid; grid-template-columns: 1fr 92px; gap: 12px; align-items: end; overflow: hidden; position: relative; }
+.heroi h1 { font-size: 1.42em; }
+.heroi p { opacity: .9; font-size: .95em; }
+.heroi .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.heroi svg.porta { width: 92px; height: auto; align-self: center; }
+.ola { display: flex; flex-direction: column; gap: 2px; }
+
+/* Grades e listas */
+.grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; text-align: left; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 8px; min-height: 112px; box-shadow: var(--shadow); }
+.tile .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-deep); }
+.tile strong { font-family: var(--display); font-weight: 600; font-size: .98em; }
+.carrossel { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin-inline: -2px; }
+.carrossel > * { scroll-snap-align: start; }
+.caso { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.linha-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); text-align: left; width: 100%; box-shadow: var(--shadow); }
+.linha-item .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.linha-item .txt strong { font-family: var(--display); font-weight: 600; font-size: .98em; }
+.seta { color: var(--muted); }
+
+/* Selos e chips */
+.selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.selo { font-size: .74em; font-weight: 700; padding: 4px 9px; border-radius: 99px; background: var(--brand-soft); color: var(--brand-deep); }
+.selo.hosp { background: var(--accent-soft); color: var(--accent); }
+.selo.fac { background: var(--surface-2); color: var(--fac); }
+.selo.ong { background: var(--surface-2); color: var(--ong); }
+.selo.aviso { background: var(--accent-soft); color: var(--accent); }
+.segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); padding: 4px; border-radius: 14px; gap: 4px; }
+.segmentos button { min-height: 40px; border-radius: 10px; font-weight: 700; font-size: .86em; color: var(--muted); padding: 0 6px; }
+.segmentos button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.chip { flex: none; min-height: 40px; padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: .88em; }
+.chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 700; font-size: .9em; }
+.campo select, .campo input { min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); padding: 10px 12px; }
 
 /* Questionário */
-.progresso { display: flex; gap: 6px; }
-.progresso span { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
-.progresso span.feito { background: var(--teal); }
-.opcoes { display: grid; gap: 10px; }
-.opcao { text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-height: 56px; }
-.opcao[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-weak); }
-.opcao small { color: var(--muted); font-size: .86rem; }
-.navq { display: flex; gap: 10px; }
-.navq .btn { flex: 1; }
+.passos { display: flex; align-items: center; gap: 10px; }
+.passos .barra { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.passos .barra span { display: block; height: 100%; background: var(--brand); border-radius: 99px; transition: width .25s; }
+.opcoes { display: flex; flex-direction: column; gap: 10px; }
+.opcao { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; min-height: 64px; width: 100%; }
+.opcao .marca-op { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+.opcao[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.opcao[aria-checked="true"] .marca-op { border-color: var(--brand); background: var(--brand); }
+.opcao[aria-checked="true"] .marca-op::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-ink); }
+.opcao .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opcao .t small { color: var(--muted); font-size: .84em; }
+.rodape-fixo { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 8px); display: flex; gap: 10px; padding-top: 8px; }
+.rodape-fixo .btn { flex: 1; box-shadow: var(--shadow); }
+.resumo dl { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; }
+.resumo dl div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.resumo dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.resumo dt { color: var(--muted); font-size: .9em; }
+.resumo dd { margin: 0; font-weight: 700; text-align: right; }
 
 /* Resultado */
-.nivel { border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; border: 2px solid; }
-.nivel.n1 { background: var(--teal-weak); border-color: var(--teal); }
-.nivel.n2 { background: var(--teal-weak); border-color: var(--teal); }
-.nivel.n3 { background: var(--amber-weak); border-color: var(--amber); }
-.nivel.urg { background: var(--red-weak); border-color: var(--red); }
-.nivel .etiqueta { font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
-.caminho { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.caminho li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding-bottom: 14px; position: relative; }
-.caminho li::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
-.caminho li:last-child { padding-bottom: 0; }
-.caminho li:last-child::before { display: none; }
-.caminho .n { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: var(--teal-ink); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
-.caminho li.voce .n { background: var(--amber); color: var(--teal-ink); }
+.nivel { border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.nivel .topo { display: flex; align-items: center; gap: 12px; }
+.nivel .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+.nivel.n1, .nivel.n2 { background: var(--brand-soft); } .nivel.n1 .ic, .nivel.n2 .ic { background: var(--brand); color: var(--brand-ink); }
+.nivel.n3 { background: var(--accent-soft); } .nivel.n3 .ic { background: var(--accent); color: var(--surface); }
+.nivel.urg { background: var(--danger-soft); } .nivel.urg .ic { background: var(--danger); color: var(--surface); }
+.trilha { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trilha li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; position: relative; padding-bottom: 16px; }
+.trilha li::before { content: ""; position: absolute; left: 15px; top: 32px; bottom: 2px; width: 2px; background: var(--line); }
+.trilha li:last-child { padding-bottom: 0; } .trilha li:last-child::before { display: none; }
+.trilha .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9em; background: var(--surface-2); color: var(--muted); }
+.trilha li.agora .n { background: var(--brand); color: var(--brand-ink); }
+.trilha .txt { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+.lista-check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lista-check li { display: flex; gap: 10px; align-items: flex-start; }
+.lista-check svg { color: var(--brand); margin-top: 1px; }
+.aviso { display: flex; gap: 10px; background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; font-size: .88em; }
+.aviso svg { color: var(--accent); }
 
 /* Serviços */
-.filtros { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 2px solid var(--line); background: var(--surface); border-radius: 99px; padding: 8px 14px; font-size: .92rem; font-weight: 700; min-height: 44px; }
-.chip[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-weak); color: var(--ink); }
-.campo { display: flex; flex-direction: column; gap: 6px; }
-.campo select { min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); padding: 8px 12px; }
-.mapa { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
-.mapa svg { display: block; width: 100%; height: auto; max-height: 52vh; }
-.mapa .cidade { fill: var(--teal-weak); stroke: var(--teal); stroke-width: 3; }
-.mapa .p-ceo { fill: var(--teal); stroke: var(--surface); stroke-width: 3; }
-.mapa .p-ceo.sem { fill: var(--surface); stroke: var(--teal); stroke-width: 4; }
+.svc { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+.svc .l1 { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.svc h3 { min-width: 0; }
+.dist { font-weight: 700; color: var(--brand); white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .92em; }
+.mapa { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow); }
+.mapa svg { display: block; width: 100%; height: auto; max-height: 56vh; }
+.mapa .cidade { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 3; }
+.mapa .p-ceo { fill: var(--brand); stroke: var(--surface); stroke-width: 3; }
+.mapa .p-hosp { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
 .mapa .p-fac { fill: var(--fac); stroke: var(--surface); stroke-width: 3; }
 .mapa .p-ong { fill: var(--ong); stroke: var(--surface); stroke-width: 3; }
-.mapa .p-hosp { fill: var(--amber); stroke: var(--surface); stroke-width: 3; }
-.mapa .voce { fill: var(--red); stroke: var(--surface); stroke-width: 4; }
-.mapa .sel { stroke: var(--ink); stroke-width: 6; }
-.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--muted); padding: 6px 4px 2px; }
+.mapa .apagado { opacity: .28; }
+.mapa .voce { fill: var(--danger); stroke: var(--surface); stroke-width: 4; }
+.mapa .alvo { stroke: var(--ink); stroke-width: 6; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8em; color: var(--muted); padding: 6px 6px 2px; }
 .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.lista { display: flex; flex-direction: column; gap: 10px; }
-.servico { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.servico.ativo { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
-.servico .linha1 { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.servico h3 { min-width: 0; }
-.dist { white-space: nowrap; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--teal-weak); color: var(--ink); }
-.tag.amb { background: var(--amber-weak); }
-.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.acoes .btn { min-height: 44px; padding: 8px 14px; font-size: .92rem; }
+.ficha { display: flex; flex-direction: column; gap: 0; }
+.ficha .item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.ficha .item:last-child { border-bottom: 0; }
+.ficha .item svg { color: var(--brand); margin-top: 2px; }
+.ficha .item .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.copiar { font-size: .85em; font-weight: 700; color: var(--brand); padding: 6px 10px; border-radius: 10px; background: var(--brand-soft); white-space: nowrap; }
 
 /* Teleconsulta */
-.horarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.horarios .chip { width: 100%; }
-.aviso { border-left: 4px solid var(--amber); background: var(--amber-weak); padding: 12px 14px; border-radius: 10px; font-size: .9rem; }
+.dias { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.dia { border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dia small { color: var(--muted); font-size: .74em; text-transform: uppercase; font-weight: 700; }
+.dia b { font-family: var(--display); font-size: 1.2em; }
+.dia[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+.horas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.horas .chip { width: 100%; }
+.sala { background: var(--brand-deep); color: var(--bg); border-radius: 22px; aspect-ratio: 3 / 4; max-width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+.sala .pulso { width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+@media (prefers-reduced-motion: no-preference) { .sala .pulso { animation: pulso 1.8s ease-in-out infinite; } @keyframes pulso { 50% { transform: scale(1.08); } } }
 
 /* Assistente */
 .chat { display: flex; flex-direction: column; gap: 10px; }
-.msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg.eu { align-self: flex-end; background: var(--teal); color: var(--teal-ink); border-bottom-right-radius: 4px; }
+.msg { max-width: 86%; padding: 11px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.eu { align-self: flex-end; background: var(--brand); color: var(--brand-ink); border-bottom-right-radius: 4px; }
 .msg.ia { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-.sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.sugestoes .chip { font-weight: 400; text-align: left; }
-.enviar { display: flex; gap: 8px; align-items: flex-end; }
-.enviar textarea { flex: 1; min-width: 0; min-height: 52px; max-height: 140px; resize: vertical; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); padding: 12px; font: inherit; color: var(--ink); }
+.sugestoes { display: flex; flex-direction: column; gap: 8px; }
+.sugestoes button { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); }
+.enviar { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 8px); display: flex; gap: 8px; align-items: flex-end; background: var(--bg); padding-top: 8px; }
+.enviar textarea { flex: 1; min-width: 0; min-height: 52px; max-height: 140px; resize: none; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); padding: 13px 14px; color: var(--ink); }
+.enviar .btn { min-width: 52px; padding: 0 14px; }
 
-.dicas { display: flex; flex-direction: column; gap: 10px; }
-.dicas details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-.dicas summary { font-weight: 700; cursor: pointer; min-height: 28px; }
-.dicas details p { margin-top: 8px; }
+/* Guias */
+.artigo { display: flex; flex-direction: column; gap: 14px; }
+.artigo ol, .artigo ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
 
-nav.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+/* Abas inferiores */
+nav.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-nav.barra .itens { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
-nav.barra a { height: var(--nav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .76rem; font-weight: 700; }
-nav.barra a svg { width: 24px; height: 24px; }
-nav.barra a[aria-current="page"] { color: var(--teal); }
-.rodape { font-size: .8rem; color: var(--muted); text-align: center; padding-top: 6px; }
-@media (prefers-reduced-motion: no-preference) { .tela { animation: entra .18s ease-out; } @keyframes entra { from { transform: translateY(6px); } to { transform: none; } } }
+nav.abas .in { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+nav.abas a { height: var(--tab-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .72em; font-weight: 700; position: relative; }
+nav.abas a[aria-current="page"] { color: var(--brand); }
+nav.abas a[aria-current="page"]::before { content: ""; position: absolute; top: 0; width: 36px; height: 3px; border-radius: 0 0 4px 4px; background: var(--brand); }
+
+/* Boas-vindas */
+.onb { min-height: calc(100vh - 140px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-top: 12px; }
+.onb .arte { display: grid; place-items: center; padding: 18px 0; }
+.onb .arte svg { width: 168px; height: 168px; }
+.onb .pontos { display: flex; gap: 8px; justify-content: center; }
+.onb .pontos span { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .2s; }
+.onb .pontos span.on { width: 24px; background: var(--brand); }
+body.sem-abas nav.abas { display: none; }
+body.sem-abas main { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.versao { text-align: center; font-size: .78em; color: var(--muted); }
 </style>
 
-<div class="app">
-  <header class="topo">
-    <div class="marca" aria-label="Porta Certa">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="26" rx="3" fill="var(--teal)"/><path d="M23 3 L28 6 V26 L23 29 Z" fill="var(--amber)"/><circle cx="19" cy="17" r="1.8" fill="var(--surface)"/></svg>
-      Porta Certa
-    </div>
-    <span class="selo">Protótipo</span>
-  </header>
+<header class="barra-topo"><div class="in">
+  <button class="icone-btn" id="btn-voltar" aria-label="Voltar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="titulo" id="titulo"></div>
+  <a class="icone-btn" href="#sobre" id="btn-sobre" aria-label="Sobre e acessibilidade"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a>
+</div></header>
 
-  <main id="conteudo"></main>
-  <p class="rodape">Dados: CNES (set/2026), SIH/SUS (set/2025–ago/2026), Prefeitura de São Paulo (out/2026) e sites institucionais (nov/2026). Regras de orientação em validação pela equipe clínica.</p>
-</div>
+<main id="conteudo" aria-live="polite"></main>
 
-<nav class="barra" aria-label="Navegação principal">
-  <div class="itens">
-    <a href="#inicio" data-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
-    <a href="#orientacao" data-nav="orientacao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Orientação</a>
-    <a href="#servicos" data-nav="servicos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Serviços</a>
-    <a href="#assistente" data-nav="assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Assistente</a>
-  </div>
-</nav>
+<nav class="abas" aria-label="Navegação principal"><div class="in">
+  <a href="#inicio" data-aba="inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#orientacao" data-aba="orientacao"><svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12l2 2 4-4"/></svg>Orientação</a>
+  <a href="#servicos" data-aba="servicos"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Serviços</a>
+  <a href="#assistente" data-aba="assistente"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Assistente</a>
+</div></nav>
 
 <script>
 const SERVICOS = [{"id": "2072270", "tipo": "ceo", "nome": "CEO III Prof Alfredo Reis Viegas", "porte": "CEO III", "rcpd": true, "endereco": "Rua Humaita, 520", "bairro": "Bela Vista", "telefone": "(11)52392084", "lat": -23.55801, "lon": -46.6421, "x": 172.3, "y": 208.0}, {"id": "2786621", "tipo": "ceo", "nome": "CEO II LRPD Dr. Humberto Nastari", "porte": "CEO II", "rcpd": true, "endereco": "Estrada do Alvarenga, 257", "bairro": "Pedreira", "telefone": "52376870 /52376876", "lat": -23.70362, "lon": -46.64399, "x": 170.6, "y": 353.6}, {"id": "3257797", "tipo": "ceo", "nome": "CEO I Lapa", "porte": "CEO II", "rcpd": true, "endereco": "Avenida Doutor Arnaldo, 925", "bairro": "Cerqueira Cesar", "telefone": "11 93960-7116", "lat": -23.55313, "lon": -46.67345, "x": 143.6, "y": 203.1}, {"id": "3382613", "tipo": "ceo", "nome": "CEO II Penha Dr. Wilson Ferreira do Vale", "porte": "CEO II", "rcpd": true, "endereco": "Rua Dr. Edgar Garcia Vieira, 130", "bairro": "Vila Matilde", "telefone": "(11)26515123", "lat": -23.53555, "lon": -46.53302, "x": 272.3, "y": 185.5}, {"id": "4072928", "tipo": "ceo", "nome": "CEO II Capao Redondo", "porte": "CEO II", "rcpd": true, "endereco": "Avenida Comendador Santanna, 542", "bairro": "Capao Redondo", "telefone": "11 5128-6930", "lat": -23.66976, "lon": -46.77312, "x": 52.2, "y": 319.8}, {"id": "5012600", "tipo": "ceo", "nome": "CEO III Parelheiros Yvette Ranzani Viegas", "porte": "CEO III", "rcpd": true, "endereco": "Estrada do Engenheiro Marsilac, 1047", "bairro": "Parelheiros", "telefone": "(11) 5193-0951", "lat": -23.8936, "lon": -46.79978, "x": 27.7, "y": 543.6}, {"id": "5380197", "tipo": "ceo", "nome": "CEO III Visconde de Itauna", "porte": "CEO III", "rcpd": true, "endereco": "Rua Lino Coutinho, 841", "bairro": "Ipiranga", "telefone": "51087275", "lat": -23.59252, "lon": -46.60241, "x": 208.7, "y": 242.5}, {"id": "7382413", "tipo": "ceo", "nome": "CEO III Alto da Boa Vista", "porte": "CEO III", "rcpd": false, "endereco": "Rua Ministro Roberto Cardoso Alves, 386", "bairro": "Alto da Boa Vista", "telefone": "11 55419671", "lat": -23.65005, "lon": -46.69902, "x": 120.1, "y": 300.1}, {"id": "7975414", "tipo": "ceo", "nome": "CEO II Itaquera", "porte": "CEO I", "rcpd": true, "endereco": "Rua Andreas Amon, 150", "bairro": "Jose Bonifacio", "telefone": "(11)5237-8410", "lat": -23.55346, "lon": -46.43671, "x": 360.6, "y": 203.5}, {"id": "7975430", "tipo": "ceo", "nome": "CEO II Cidade Tiradentes", "porte": "CEO II", "rcpd": true, "endereco": "R Fernando Ganga, 14", "bairro": "Cidade Tiradentes", "telefone": "(11) 5237-2760", "lat": -23.60114, "lon": -46.39867, "x": 395.5, "y": 251.1}, {"id": "7975449", "tipo": "ceo", "nome": "CEO II Guaianases", "porte": "CEO II", "rcpd": true, "endereco": "R Macabu, 35", "bairro": "Jardim Sao Carlos", "telefone": "(11) 5237-2622", "lat": -23.55785, "lon": -46.41546, "x": 380.1, "y": 207.8}, {"id": "7975457", "tipo": "ceo", "nome": "CEO II Campo Limpo", "porte": "CEO II", "rcpd": true, "endereco": "Rua Francisco Soares, 81", "bairro": "Jd Inga", "telefone": "(11) 5237-5125", "lat": -23.6381, "lon": -46.74956, "x": 73.8, "y": 288.1}, {"id": "7975465", "tipo": "ceo", "nome": "CEO II Capela do Socorro", "porte": "CEO II", "rcpd": true, "endereco": "Rua Sao Caetano do Sul, 381", "bairro": "Grajau", "telefone": "(11) 5193-0980", "lat": -23.75306, "lon": -46.67802, "x": 139.4, "y": 403.1}, {"id": "7975473", "tipo": "ceo", "nome": "CEO III Sao Miguel", "porte": "CEO III", "rcpd": true, "endereco": "Rua Joao Augusto de Morais, 348", "bairro": "Sao Miguel Paulista", "telefone": "(11) 5237-8420", "lat": -23.49694, "lon": -46.44066, "x": 357.0, "y": 146.9}, {"id": "7979355", "tipo": "ceo", "nome": "CEO II Sao Mateus", "porte": "CEO II", "rcpd": true, "endereco": "Rua Senador Maynarde Gomes, S/N", "bairro": "Jd Tiete", "telefone": "(11) 5237-8700", "lat": -23.58729, "lon": -46.49209, "x": 309.9, "y": 237.3}, {"id": "7979363", "tipo": "ceo", "nome": "CEO II Ermelino Matarazzo", "porte": "CEO II", "rcpd": true, "endereco": "Rua Jose Goes Nogueira, 70", "bairro": "Vl Paranagua", "telefone": "(11)5237-5813", "lat": -23.49505, "lon": -46.47412, "x": 326.3, "y": 145.0}, {"id": "7987846", "tipo": "ceo", "nome": "CEO II Ipiranga", "porte": "CEO II", "rcpd": true, "endereco": "Ru Xavier de Almeida, 210", "bairro": "Ipiranga", "telefone": "52378400", "lat": -23.58771, "lon": -46.60865, "x": 203.0, "y": 237.7}, {"id": "7988141", "tipo": "ceo", "nome": "CEO II Vila Bertioga", "porte": "CEO II", "rcpd": true, "endereco": "Rua Farol Paulistano, 410", "bairro": "Alto da Mooca", "telefone": "11- 5237-0763", "lat": -23.5709, "lon": -46.57561, "x": 233.3, "y": 220.9}, {"id": "7988176", "tipo": "ceo", "nome": "CEO II Santana", "porte": "CEO II", "rcpd": true, "endereco": "Av Nova Cantareira, 1467", "bairro": "Tucuruvi", "telefone": "11 52379860", "lat": -23.48224, "lon": -46.61341, "x": 198.6, "y": 132.2}, {"id": "7999100", "tipo": "ceo", "nome": "CEO II Pirituba", "porte": "CEO II", "rcpd": true, "endereco": "Rua Marcela Alves de Cassia, 175", "bairro": "Jardim Jaragua", "telefone": "(11) 5239-2730", "lat": -23.48898, "lon": -46.76188, "x": 62.5, "y": 139.0}, {"id": "9008438", "tipo": "ceo", "nome": "CEO II M'Boi Mirim", "porte": "CEO II", "rcpd": true, "endereco": "Rua Manoel Bordalo Pinheiro, 100", "bairro": "Parque Sto Antonio", "telefone": "5108-7295/5108-7298", "lat": -23.65787, "lon": -46.75632, "x": 67.6, "y": 307.9}, {"id": "9010211", "tipo": "ceo", "nome": "CEO II Butanta", "porte": "CEO II", "rcpd": true, "endereco": "Rua Joao Guerra, 0247", "bairro": "Jd Peri Peri", "telefone": "11 5239-0205", "lat": -23.586, "lon": -46.732, "x": 89.9, "y": 236.0}, {"id": "9010238", "tipo": "ceo", "nome": "CEO II Casa Verde", "porte": "CEO II", "rcpd": true, "endereco": "Rua Mourao Vieira, 11", "bairro": "Casa Verde", "telefone": "5237-4160", "lat": -23.50929, "lon": -46.66409, "x": 152.1, "y": 159.3}, {"id": "9014721", "tipo": "ceo", "nome": "CEO II Freguesia do O Brasilandia", "porte": "CEO II", "rcpd": true, "endereco": "Rua Rui de Moraes Apocalipse, 02", "bairro": "Jardim do Tiro", "telefone": "(11)39217759", "lat": -23.47297, "lon": -46.68849, "x": 129.8, "y": 123.0}, {"id": "9021701", "tipo": "ceo", "nome": "CEO II Sapopemba", "porte": "CEO II", "rcpd": true, "endereco": "Rua Joao Lopes de Lima, 1151", "bairro": "Sapopemba", "telefone": "(11) 5239-0000", "lat": -23.61419, "lon": -46.50271, "x": 300.1, "y": 264.2}, {"id": "9021752", "tipo": "ceo", "nome": "CEO II Vila Carrao", "porte": "CEO II", "rcpd": true, "endereco": "Rua Doutor Jacy Barbosa, 280", "bairro": "Vila Carrao", "telefone": "(11) 5239-2923", "lat": -23.55292, "lon": -46.52487, "x": 279.8, "y": 202.9}, {"id": "9026517", "tipo": "ceo", "nome": "CEO II Jabaquara", "porte": "CEO II", "rcpd": true, "endereco": "Av Eng Armando de Arruda Pereira, 2944", "bairro": "Vila do Encontro", "telefone": "(11) 5239-1840", "lat": -23.65195, "lon": -46.63815, "x": 175.9, "y": 302.0}, {"id": "9026525", "tipo": "ceo", "nome": "CEO I Vila Mariana", "porte": "CEO I", "rcpd": true, "endereco": "Rua Sao Samuel, 70", "bairro": "Vila Mariana", "telefone": "5193-1995", "lat": -23.59459, "lon": -46.63374, "x": 180.0, "y": 244.6}, {"id": "9144161", "tipo": "ceo", "nome": "CEO II Vera Cruz M'Boi Mirim", "porte": "CEO II", "rcpd": false, "endereco": "Avenida dos Funcionarios Publicos, 379", "bairro": "Jardim Vera Cruz", "telefone": "(11) 5832-5790", "lat": -23.73327, "lon": -46.78342, "x": 42.7, "y": 383.3}, {"id": "9282394", "tipo": "ceo", "nome": "CEO II Vila Maria Vila Guilherme", "porte": "CEO II", "rcpd": true, "endereco": "Rua Padre Marcos Simoni, 390", "bairro": "Vila Ede", "telefone": "(11) 5283-8600", "lat": -23.49047, "lon": -46.59148, "x": 218.7, "y": 140.5}, {"id": "2069008", "tipo": "hospital", "nome": "Ambulatorio de Especialidades Dr. Geraldo Paulo Bourroul", "internacoes": 175, "endereco": "Rua Martins Fontes, 208", "bairro": "Centro", "telefone": "(11) 2141-6200", "lat": -23.54897, "lon": -46.64447, "x": 170.1, "y": 199.0}, {"id": "6479200", "tipo": "hospital", "nome": "AME Dr. Luiz Roberto Barradas Barata Sao Paulo", "internacoes": 171, "endereco": "Avenida Almirante Delamare, 1534", "bairro": "Cidade Nova Heliopol", "telefone": "(11) 2065-1550", "lat": -23.5939, "lon": -46.5982, "x": 212.6, "y": 243.9}, {"id": "2078015", "tipo": "hospital", "nome": "HC da FMUSP Hospital das Clinicas Sao Paulo", "internacoes": 143, "endereco": "Rua Dr. Ovidio Pires de Campos, 225", "bairro": "Cerqueira Cesar", "telefone": "(11)3087-5456", "lat": -23.55659, "lon": -46.67233, "x": 144.6, "y": 206.6}, {"id": "2088495", "tipo": "hospital", "nome": "Instituto Dante Pazzanese de Cardiologia IDPC Sao Paulo", "internacoes": 111, "endereco": "Av Dr. Dante Pazzanese, 500", "bairro": "Ibirapuera", "telefone": "(11) 5549-1538", "lat": -23.58554, "lon": -46.65095, "x": 164.2, "y": 235.5}, {"id": "2751976", "tipo": "hospital", "nome": "Hospital Dia Sao Miguel Dr. Tito Lopes da Silva", "internacoes": 110, "endereco": "Rua Joao Augusto de Morais, 348", "bairro": "Sao Miguel Paulista", "telefone": "(11) 5237-2798", "lat": -23.49683, "lon": -46.44053, "x": 357.1, "y": 146.8}, {"id": "7378394", "tipo": "hospital", "nome": "Hospital Dia M'Boi Mirim II Vera Cruz", "internacoes": 93, "endereco": "Avenida dos Funcionarios Publicos, 379", "bairro": "Jardim Vera Cruz", "telefone": "11 51087630", "lat": -23.73327, "lon": -46.78342, "x": 42.7, "y": 383.3}, {"id": "7979649", "tipo": "hospital", "nome": "Hospital Dia Vila Guilherme", "internacoes": 85, "endereco": "R Joao Ventura Batista, 615", "bairro": "Vila Guilherme", "telefone": "(11) 5283-8549", "lat": -23.51624, "lon": -46.60534, "x": 206.0, "y": 166.2}, {"id": "2066572", "tipo": "hospital", "nome": "Hospital Heliopolis Unidade de Gestao Assistencial I", "internacoes": 66, "endereco": "Con Xavier, 276", "bairro": "V Heliopolis", "telefone": "", "lat": -23.60712, "lon": -46.59525, "x": 215.3, "y": 257.1}, {"id": "2071371", "tipo": "hospital", "nome": "Hospital Infantil Darcy Vargas UGA III Sao Paulo", "internacoes": 64, "endereco": "Rua Dr. Serafico de Assis Carvalho, 34", "bairro": "Jardim Guedala", "telefone": "(11) 3723-3700", "lat": -23.59285, "lon": -46.71094, "x": 109.2, "y": 242.8}, {"id": "2786680", "tipo": "hospital", "nome": "Hosp Mun Fernando Mauro Pires da Rocha", "internacoes": 30, "endereco": "Estrada de Itapecerica, 1661", "bairro": "Campo Limpo", "telefone": "(11)33947460", "lat": -23.6491, "lon": -46.749, "x": 74.3, "y": 299.1}, {"id": "2081970", "tipo": "hospital", "nome": "Hosp Mun Jabaquara Artur Ribeiro de Saboya", "internacoes": 23, "endereco": "Avenida Francisco de Paula Quintanilha Ribeiro, 860", "bairro": "Jabaquara", "telefone": "", "lat": -23.65364, "lon": -46.64505, "x": 169.6, "y": 303.6}, {"id": "2089696", "tipo": "hospital", "nome": "Hospital GRAACC Instituto de Oncologia Pediatrica IOP", "internacoes": 16, "endereco": "Rua Pedro de Toledo, 572", "bairro": "Vila Clementino", "telefone": "(11)50808400", "lat": -23.59815, "lon": -46.64602, "x": 168.7, "y": 248.1}, {"id": "2071568", "tipo": "hospital", "nome": "HC da FMUSP Instituto do Coracao InCor Sao Paulo", "internacoes": 10, "endereco": "Avenida Dr. Eneas de Carvalho Aguiar, 44", "bairro": "Cerqueira Cesar", "telefone": "(11) 2661-5000", "lat": -23.56739, "lon": -46.57038, "x": 238.1, "y": 217.4}, {"id": "2076926", "tipo": "hospital", "nome": "Hospital Universitario da USP Sao Paulo", "internacoes": 9, "endereco": "Av Prof Lineu Prestes, 2565", "bairro": "Butanta", "telefone": "(11) 3091-9316", "lat": -23.56492, "lon": -46.74095, "x": 81.7, "y": 214.9}, {"id": "2082225", "tipo": "hospital", "nome": "Hospital Katia de Souza Rodrigues Taipassp Sao Paulo", "internacoes": 2, "endereco": "Av Elisio Teixeira Leite, 6999", "bairro": "Parada de Taipas", "telefone": "(11) 3973-0416", "lat": -23.4769, "lon": -46.7293, "x": 92.3, "y": 126.9}, {"id": "2077485", "tipo": "hospital", "nome": "Hospital Sao Paulo Hospital de Ensino da UNIFESP", "internacoes": 2, "endereco": "Napoleao de Barros, 715", "bairro": "Vl Clementina", "telefone": "", "lat": -23.59778, "lon": -46.64353, "x": 171.0, "y": 247.8}, {"id": "2088517", "tipo": "hospital", "nome": "Hospital Infantil Candido Fontoura Sao Paulo", "internacoes": 2, "endereco": "Rua Siqueira Bueno, 1757", "bairro": "Agua Rasa", "telefone": "(11) 2603-5343", "lat": -23.55192, "lon": -46.58521, "x": 224.5, "y": 201.9}, {"id": "6123740", "tipo": "hospital", "nome": "Instituto do Cancer do Estado de Sao Paulo", "internacoes": 1, "endereco": "Av Dr. Arnaldo, 251", "bairro": "Cerqueira Cesar", "telefone": "38932000", "lat": -23.55613, "lon": -46.66817, "x": 148.4, "y": 206.1}, {"id": "9465464", "tipo": "hospital", "nome": "Hosp Mun Josanias Castanha Braga", "internacoes": 1, "endereco": "Rua Euzebio Coghi, 841", "bairro": "Jardim Roschel", "telefone": "", "lat": -23.82646, "lon": -46.7306, "x": 91.2, "y": 476.5}, {"id": "x-49", "tipo": "ceo", "nome": "CEO Itaim Paulista", "porte": "CEO", "rcpd": false, "endereco": "Praça Major José Levy Sobrinho, 139", "bairro": "Itaim Paulista", "telefone": "(11) 2561-9443", "obs": "31º CEO da lista da Prefeitura (out/2026); no CNES (7979371) sem habilitação de CEO na competência 09/2026", "fonte": "https://prefeitura.sp.gov.br/documents/d/saude/unid_munic_saude_super_outubro2026", "lat": -23.49431, "lon": -46.40045, "x": 393.9, "y": 144.3}, {"id": "x-50", "tipo": "faculdade", "nome": "FOUSP – CAPE (Centro de Atendimento a Pacientes Especiais)", "porte": null, "rcpd": false, "endereco": "Av. Prof. Lineu Prestes, 2227", "bairro": "Cidade Universitária", "telefone": "(11) 3091-7418", "obs": "Triagem obrigatória; em nov/2026 fechada a novos pacientes", "fonte": "https://site.fo.usp.br/departamentos/estomatologia/cape/", "lat": -23.5673, "lon": -46.7388, "x": 83.6, "y": 217.3}, {"id": "x-51", "tipo": "faculdade", "nome": "UNIP Indianópolis – Clínica de Odontologia (CEAPE)", "porte": null, "rcpd": false, "endereco": "Av. José Maria Whitaker, 256", "bairro": "Planalto Paulista", "telefone": "(11) 5586-4132", "obs": "Triagem por telefone e lista de espera", "fonte": "https://www.unip.br/universidade/locais_atendimento/odontologia/indianopolis.aspx", "lat": -23.6061, "lon": -46.6488, "x": 166.2, "y": 256.1}, {"id": "x-52", "tipo": "faculdade", "nome": "UNIP Marquês – Clínica de Odontologia", "porte": null, "rcpd": false, "endereco": "Rua Ado Benatti, 53", "bairro": "Vila Chalot", "telefone": "(11) 3611-3030", "obs": "Atende PNE adultos e crianças; triagem com lista de espera", "fonte": "https://www.unip.br/universidade/locais_atendimento/odontologia/marques.aspx", "lat": -23.514, "lon": -46.6899, "x": 128.5, "y": 164.0}, {"id": "x-53", "tipo": "ong", "nome": "AACD Ibirapuera", "porte": null, "rcpd": false, "endereco": "Av. Prof. Ascendino Reis, 724", "bairro": "Vila Clementino", "telefone": "(11) 5576-0777", "obs": "Odontologia para pacientes da própria AACD", "fonte": "https://aacd.org.br/unidades/ibirapuera-sp", "lat": -23.5971, "lon": -46.6518, "x": 163.4, "y": 247.1}];
@@ -178,6 +252,7 @@ const CONTORNO = "M200.0,617.8 L204.9,607.3 L204.4,594.8 L194.4,535.2 L195.4,512
 const VIEWBOX = "0 0 431 660";
 const PROJ = { lon0: -46.83, lat1: -23.35, cos: 0.917, esc: 1000 };
 
+/* ---------- Conteúdo ---------- */
 const REGIOES = {
   centro: { nome: "Centro", lat: -23.5505, lon: -46.6333 },
   norte: { nome: "Zona Norte", lat: -23.4800, lon: -46.6300 },
@@ -187,317 +262,467 @@ const REGIOES = {
 };
 
 const PERGUNTAS = [
-  { id: "quem", titulo: "Para quem é o atendimento?", opcoes: [
+  { id: "quem", titulo: "Para quem é o atendimento?", ajuda: "Isso ajuda a indicar serviços preparados para a idade.", opcoes: [
     { v: "crianca", t: "Criança", d: "Até 12 anos" },
     { v: "adolescente", t: "Adolescente", d: "13 a 17 anos" },
-    { v: "adulto", t: "Adulto ou idoso", d: "18 anos ou mais" } ] },
-  { id: "situacao", titulo: "O que está acontecendo agora?", opcoes: [
+    { v: "adulto", t: "Adulto ou pessoa idosa", d: "18 anos ou mais" } ] },
+  { id: "situacao", titulo: "O que está acontecendo agora?", ajuda: "Escolha a opção mais próxima da situação de hoje.", opcoes: [
     { v: "urgencia", t: "Dor forte, inchaço no rosto ou sangramento que não para", d: "Precisa de atenção hoje" },
     { v: "rotina", t: "Consulta, limpeza ou avaliação", d: "Sem dor forte no momento" },
-    { v: "tratamento", t: "Precisa de tratamento", d: "Cárie, canal, extração, gengiva" },
+    { v: "tratamento", t: "Precisa de tratamento", d: "Cárie, canal, extração ou gengiva" },
     { v: "encaminhado", t: "Já tenho encaminhamento de um dentista", d: "Guia ou pedido por escrito" } ] },
-  { id: "cadeira", titulo: "Na cadeira do dentista, a pessoa consegue…", opcoes: [
+  { id: "cadeira", titulo: "Na cadeira do dentista, a pessoa consegue…", ajuda: "Pense na última vez que tentou um atendimento.", opcoes: [
     { v: "sim", t: "Ficar sentada e colaborar", d: "Mesmo com algum medo" },
-    { v: "ajuda", t: "Colaborar com ajuda ou adaptações", d: "Precisa de tempo, contenção leve ou ambiente calmo" },
+    { v: "ajuda", t: "Colaborar com ajuda ou adaptações", d: "Precisa de tempo, apoio ou ambiente calmo" },
     { v: "nao", t: "Não consegue ser atendida acordada", d: "Agitação intensa, movimentos involuntários ou medo extremo" } ] },
-  { id: "tentou", titulo: "Já tentou tratamento em um Centro de Especialidades (CEO) sem conseguir terminar?", opcoes: [
+  { id: "tentou", titulo: "Já tentou tratamento em um CEO sem conseguir terminar?", ajuda: "CEO é o Centro de Especialidades Odontológicas da prefeitura.", opcoes: [
     { v: "sim", t: "Sim, tentou e não conseguiu" },
     { v: "nao", t: "Não, ainda não" } ] },
-  { id: "regiao", titulo: "Em que região da cidade vocês estão?", opcoes: Object.entries(REGIOES).map(([v, r]) => ({ v, t: r.nome })) },
+  { id: "regiao", titulo: "Em que região da cidade vocês estão?", ajuda: "Usamos a região para mostrar os serviços mais próximos.", opcoes: Object.entries(REGIOES).map(([v, r]) => ({ v, t: r.nome })) },
 ];
+const ROTULOS = { quem: "Paciente", situacao: "Situação", cadeira: "Na cadeira", tentou: "Tentou no CEO", regiao: "Região" };
 
 const CASOS = [
-  { nome: "Lucas, 8 anos", desc: "Autismo. Não aceita a cadeira; tentou tratar cáries no CEO sem sucesso.",
+  { id: "lucas", ini: "L", nome: "Lucas, 8 anos", desc: "Autismo. Não aceita a cadeira e já tentou tratar cáries no CEO, sem sucesso.",
     resp: { quem: "crianca", situacao: "tratamento", cadeira: "nao", tentou: "sim", regiao: "leste" } },
-  { nome: "Dona Lúcia, 74 anos", desc: "Alzheimer leve. Precisa extrair um dente; colabora com calma e paciência.",
+  { id: "lucia", ini: "L", nome: "Dona Lúcia, 74 anos", desc: "Alzheimer leve. Precisa extrair um dente e colabora com calma e paciência.",
     resp: { quem: "adulto", situacao: "tratamento", cadeira: "ajuda", tentou: "nao", regiao: "sul" } },
-  { nome: "Ana, 5 anos", desc: "Síndrome de Down. Primeira consulta, sem dor.",
+  { id: "ana", ini: "A", nome: "Ana, 5 anos", desc: "Síndrome de Down. Primeira consulta, sem dor no momento.",
     resp: { quem: "crianca", situacao: "rotina", cadeira: "sim", tentou: "nao", regiao: "norte" } },
 ];
-
-const estado = { passo: 0, resp: {}, filtro: "rcpd", regiaoServ: "centro", selecionado: null, chat: [], caso: null };
 
 // Regras provisórias de orientação — a validar pela equipe clínica.
 function nivel(r) {
   if (r.situacao === "urgencia") return "urg";
   if (r.cadeira === "nao" && (r.tentou === "sim" || r.situacao === "encaminhado")) return "n3";
-  if (r.cadeira === "nao") return "n2";
-  if (r.situacao === "tratamento" || r.situacao === "encaminhado" || r.cadeira === "ajuda") return "n2";
+  if (r.cadeira === "nao" || r.situacao === "tratamento" || r.situacao === "encaminhado" || r.cadeira === "ajuda") return "n2";
   return "n1";
+}
+function motivos(r) {
+  const m = [];
+  if (r.situacao === "urgencia") m.push("Há sinais que precisam de avaliação no mesmo dia.");
+  if (r.situacao === "tratamento") m.push("Há necessidade de tratamento, não só de consulta.");
+  if (r.situacao === "encaminhado") m.push("Já existe um encaminhamento feito por dentista.");
+  if (r.cadeira === "ajuda") m.push("O atendimento precisa de adaptações na cadeira.");
+  if (r.cadeira === "nao") m.push("O atendimento acordado na cadeira não é possível hoje.");
+  if (r.tentou === "sim") m.push("Uma tentativa anterior no CEO não conseguiu concluir o tratamento.");
+  if (!m.length) m.push("Não há dor forte e a pessoa colabora na cadeira.");
+  return m;
 }
 
 const NIVEIS = {
-  urg: { etiqueta: "Atenção hoje", titulo: "Procure atendimento de urgência",
-    texto: "Dor forte, inchaço no rosto ou sangramento que não para precisam de avaliação no mesmo dia. Procure a UBS mais próxima (acolhimento) ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192 (SAMU).",
-    caminho: ["Hoje: UBS (acolhimento) ou pronto-socorro", "Depois da urgência: avaliação na UBS", "Se precisar: encaminhamento ao CEO"], voce: 0 },
-  n1: { etiqueta: "Atenção básica", titulo: "Comece pela Unidade Básica de Saúde (UBS)",
-    texto: "A equipe de saúde bucal da UBS faz a consulta, a limpeza e o acompanhamento. Se for preciso um tratamento especializado, ela encaminha para o Centro de Especialidades Odontológicas (CEO).",
-    caminho: ["UBS: consulta e cuidados de rotina", "Se precisar: encaminhamento ao CEO com atendimento à pessoa com deficiência", "Casos que não podem ser tratados acordados: hospital"], voce: 0 },
-  n2: { etiqueta: "Atenção especializada", titulo: "O caso indica um Centro de Especialidades Odontológicas (CEO)",
-    texto: "Os 31 CEO da cidade de São Paulo atendem pacientes com necessidades especiais. O acesso é por encaminhamento: peça na UBS o encaminhamento para o CEO, informando a condição do paciente.",
-    caminho: ["UBS: peça o encaminhamento", "CEO: atendimento a pacientes com necessidades especiais", "Se não for possível tratar acordado: CEO encaminha ao hospital"], voce: 1 },
-  n3: { etiqueta: "Atenção hospitalar", titulo: "O caso pode precisar de tratamento sob anestesia geral",
-    texto: "Quando o tratamento não é possível na cadeira, ele é feito em hospital, com o paciente sedado. O acesso é pelo encaminhamento do CEO, por meio da regulação. Leve ao CEO o histórico das tentativas anteriores.",
-    caminho: ["CEO: avaliação e pedido de tratamento hospitalar", "Regulação do SUS: agendamento", "Hospital: tratamento sob anestesia geral"], voce: 0 },
+  urg: { ic: "alerta", rot: "Atenção hoje", tit: "Procure atendimento de urgência",
+    txt: "Dor forte, inchaço no rosto ou sangramento que não para precisam de avaliação no mesmo dia. Procure a UBS mais próxima (acolhimento) ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192 (SAMU).",
+    trilha: [["Hoje", "UBS (acolhimento) ou pronto-socorro"], ["Depois da urgência", "Avaliação na UBS"], ["Se precisar", "Encaminhamento ao CEO"]], agora: 0,
+    levar: ["Documento com foto e Cartão SUS do paciente", "Lista dos remédios em uso", "Laudos ou relatórios médicos, se houver"], filtro: null },
+  n1: { ic: "casa", rot: "Atenção básica", tit: "Comece pela Unidade Básica de Saúde (UBS)",
+    txt: "A equipe de saúde bucal da UBS faz a consulta, a limpeza e o acompanhamento. Se for preciso um tratamento especializado, ela encaminha para o CEO.",
+    trilha: [["Agora", "UBS: consulta e cuidados de rotina"], ["Se precisar", "Encaminhamento ao CEO"], ["Casos complexos", "Tratamento em hospital"]], agora: 0,
+    levar: ["Documento com foto e Cartão SUS do paciente", "Comprovante de endereço", "Laudos ou relatórios sobre a condição do paciente"], filtro: "ceo" },
+  n2: { ic: "dente", rot: "Atenção especializada", tit: "O caso indica um Centro de Especialidades Odontológicas (CEO)",
+    txt: "Os 31 CEO da cidade atendem pacientes com necessidades especiais. O acesso é por encaminhamento: peça na UBS o encaminhamento para o CEO, informando a condição do paciente.",
+    trilha: [["Primeiro", "UBS: peça o encaminhamento ao CEO"], ["Depois", "CEO: atendimento especializado"], ["Se não for possível acordado", "CEO encaminha ao hospital"]], agora: 0,
+    levar: ["Documento com foto e Cartão SUS do paciente", "Laudos ou relatórios sobre a condição (por exemplo, TEA, paralisia cerebral)", "Lista dos remédios em uso", "Encaminhamentos anteriores, se houver"], filtro: "ceo" },
+  n3: { ic: "hospital", rot: "Atenção hospitalar", tit: "O caso pode precisar de tratamento sob anestesia geral",
+    txt: "Quando o tratamento não é possível na cadeira, ele é feito em hospital, com o paciente sedado. O acesso é pelo encaminhamento do CEO, por meio da regulação do SUS. Leve ao CEO o histórico das tentativas anteriores.",
+    trilha: [["Primeiro", "CEO: avaliação e pedido de tratamento hospitalar"], ["Depois", "Regulação do SUS agenda o hospital"], ["Por fim", "Hospital: tratamento sob anestesia geral"]], agora: 0,
+    levar: ["Documento com foto e Cartão SUS do paciente", "Relatório do CEO sobre a tentativa de tratamento", "Laudos médicos e lista dos remédios em uso", "Exames recentes, se houver"], filtro: "hospital" },
 };
 
-const $ = (s, el = document) => el.querySelector(s);
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const GUIAS = [
+  { id: "escovacao", tit: "Escovação com flúor", res: "Quantidade de creme dental e frequência", corpo: [
+      "Escove os dentes pelo menos duas vezes ao dia, uma delas antes de dormir.",
+      "Use creme dental com flúor na quantidade indicada pelo dentista para a idade. Para crianças pequenas, a quantidade é bem menor que a de adultos.",
+      "Escove também a língua e a linha da gengiva, com movimentos suaves." ] },
+  { id: "posicao", tit: "Posição que dá segurança", res: "Como apoiar quem tem dificuldade de colaborar", corpo: [
+      "Com a pessoa sentada ou deitada, apoie a cabeça no colo ou no braço do cuidador, por trás.",
+      "Assim você enxerga melhor a boca e a pessoa se sente amparada.",
+      "Peça ao dentista para mostrar a melhor posição para o seu caso." ] },
+  { id: "rotina", tit: "Rotina previsível", res: "Ajuda para pessoas com autismo e outras condições", corpo: [
+      "Escove sempre no mesmo horário e lugar, com o mesmo passo a passo.",
+      "Use apoio visual: uma sequência de figuras com cada etapa da escovação.",
+      "Comece com pouco tempo e aumente aos poucos, elogiando cada avanço." ] },
+  { id: "acucar", tit: "Açúcar entre as refeições", res: "O que aumenta o risco de cárie", corpo: [
+      "Doces, sucos e mamadeira com açúcar ao longo do dia aumentam o risco de cárie.",
+      "Prefira concentrar o açúcar nas refeições e oferecer água entre elas.",
+      "Alguns remédios em xarope têm açúcar: pergunte ao médico sobre alternativas." ] },
+  { id: "sinais", tit: "Quando procurar o dentista", res: "Sinais para marcar uma avaliação", corpo: [
+      "Manchas escuras ou buracos nos dentes.",
+      "Dor ao comer, recusa de alimentos duros ou mudança de comportamento ao mastigar.",
+      "Sangramento frequente da gengiva ou mau hálito persistente." ] },
+];
 
+/* ---------- Ícones ---------- */
+const IC = {
+  casa: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  dente: '<path d="M8 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.5 5.5s1.5-4 3.5-4 2 4 3.5 4 2-3.5 2.5-5.5c.8-3 2-5 2-8C20 5 18.5 3 16 3c-1.6 0-2.6 1-4 1S9.6 3 8 3z"/>',
+  hospital: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/>',
+  alerta: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  fone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  livro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  rota: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  seta: '<path d="M9 6l6 6-6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  enviar: '<path d="M4 12l16-8-6 16-3-7z"/>',
+  escola: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  coracao: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  mapa: '<path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  externo: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+};
+const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const PORTA = `<svg class="porta" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 130V18a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v112z" fill="rgba(255,255,255,.14)"/><path d="M88 10l18 10v104l-18 6z" fill="#F0AA4B"/><path d="M20 130h86" stroke="rgba(255,255,255,.5)" stroke-width="3"/><circle cx="76" cy="74" r="4.5" fill="#fff"/><path d="M106 34l12-6M106 70h14M106 106l12 6" stroke="#F0AA4B" stroke-width="4" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="26" rx="3" fill="var(--brand)"/><path d="M23 3l5 3v20l-5 3z" fill="var(--accent)"/><circle cx="19" cy="17" r="1.8" fill="var(--surface)"/></svg>`;
+
+/* ---------- Estado ---------- */
+const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
+const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
+  chat: [], tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false) };
+if (E.grande) document.documentElement.classList.add("grande");
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const porId = (id) => SERVICOS.find((s) => s.id === id);
 function distKm(a, b) {
-  const R = 6371, rad = (x) => x * Math.PI / 180;
-  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  const R = 6371, r = (x) => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
+const km = (s) => distKm(REGIOES[E.regiao], s).toFixed(1).replace(".", ",") + " km";
 const xy = (p) => ({ x: (p.lon - PROJ.lon0) * PROJ.cos * PROJ.esc, y: (PROJ.lat1 - p.lat) * PROJ.esc });
-
-function ordenados(regiao, filtro) {
-  const ref = REGIOES[regiao];
-  return SERVICOS.filter((s) => filtro === "todos" || (filtro === "rcpd" && s.tipo === "ceo") || (filtro === "hospital" && s.tipo === "hospital") || (filtro === "outros" && (s.tipo === "faculdade" || s.tipo === "ong")))
-    .map((s) => ({ ...s, km: distKm(ref, s) }))
-    .sort((a, b) => filtro === "hospital" ? b.internacoes - a.internacoes : a.km - b.km);
+const TIPO = { ceo: "CEO", hospital: "Hospital", faculdade: "Faculdade", ong: "ONG" };
+function filtrar(f) {
+  const ok = { ceo: (s) => s.tipo === "ceo", hospital: (s) => s.tipo === "hospital", outros: (s) => s.tipo === "faculdade" || s.tipo === "ong" }[f] || (() => true);
+  const l = SERVICOS.filter(ok).map((s) => ({ ...s, d: distKm(REGIOES[E.regiao], s) }));
+  return f === "hospital" ? l.sort((a, b) => b.internacoes - a.internacoes) : l.sort((a, b) => a.d - b.d);
 }
 
-function cartao(s, extra = "") {
-  const tags = s.tipo === "ceo"
-    ? `<span class="tag">${esc(s.porte)}</span><span class="tag">Atende pacientes com necessidades especiais</span>`
-    : s.tipo === "hospital"
-    ? `<span class="tag amb">Hospital</span><span class="tag">${s.internacoes} tratamentos sob anestesia/ano</span>`
-    : `<span class="tag amb">${s.tipo === "faculdade" ? "Faculdade (clínica-escola)" : "ONG"}</span>`;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
-  return `<article class="servico ${estado.selecionado === s.id ? "ativo" : ""}" id="s-${s.id}">
-    <div class="linha1"><h3>${esc(s.nome)}</h3>${s.km != null ? `<span class="dist">${s.km.toFixed(1).replace(".", ",")} km</span>` : ""}</div>
-    <div class="tags">${tags}</div>
-    <p class="pequeno muted">${esc(s.endereco)} · ${esc(s.bairro)}</p>
-    ${s.telefone ? `<p class="pequeno">Telefone: <strong>${esc(s.telefone)}</strong></p>` : ""}
-    ${s.tipo === "hospital" ? '<p class="pequeno muted">Acesso somente por encaminhamento do CEO, via regulação.</p>' : ""}
-    ${s.obs && s.tipo !== "ceo" ? `<p class="pequeno muted">${esc(s.obs)}. <a href="${esc(s.fonte)}" target="_blank" rel="noopener">Fonte</a></p>` : ""}
-    <div class="acoes"><a class="btn btn-borda" href="${mapsUrl}" target="_blank" rel="noopener">Como chegar</a>${extra}</div>
-  </article>`;
+/* ---------- Componentes ---------- */
+function selos(s) {
+  if (s.tipo === "ceo") return `<span class="selo">${esc(s.porte)}</span><span class="selo">Atende pacientes com necessidades especiais</span>`;
+  if (s.tipo === "hospital") return `<span class="selo hosp">Hospital</span><span class="selo hosp">${s.internacoes} tratamentos sob anestesia/ano</span>`;
+  return `<span class="selo ${s.tipo === "ong" ? "ong" : "fac"}">${s.tipo === "ong" ? "ONG" : "Faculdade · clínica-escola"}</span>`;
 }
-
-function mapaSvg(lista, regiao) {
-  const ref = xy(REGIOES[regiao]);
-  const pts = lista.map((s) => s.tipo === "ceo"
-    ? `<circle class="p-ceo ${estado.selecionado === s.id ? "sel" : ""}" cx="${s.x}" cy="${s.y}" r="11" data-id="${s.id}"><title>${esc(s.nome)}</title></circle>`
-    : s.tipo === "faculdade" || s.tipo === "ong"
-    ? `<path class="${s.tipo === "ong" ? "p-ong" : "p-fac"} ${estado.selecionado === s.id ? "sel" : ""}" d="M${s.x},${s.y - 15} L${s.x + 14},${s.y + 11} L${s.x - 14},${s.y + 11} Z" data-id="${s.id}"><title>${esc(s.nome)}</title></path>`
-    : `<rect class="p-hosp ${estado.selecionado === s.id ? "sel" : ""}" x="${s.x - 10}" y="${s.y - 10}" width="20" height="20" transform="rotate(45 ${s.x} ${s.y})" data-id="${s.id}"><title>${esc(s.nome)}</title></rect>`).join("");
-  return `<div class="mapa"><svg viewBox="${VIEWBOX}" role="img" aria-label="Mapa do município de São Paulo com os serviços">
-    <path class="cidade" d="${CONTORNO}"/>${pts}
-    <circle class="voce" cx="${ref.x}" cy="${ref.y}" r="13"><title>Sua região</title></circle></svg>
-    <div class="legenda"><span><i style="background:var(--teal)"></i>CEO</span><span><i style="background:var(--amber);border-radius:2px"></i>Hospital</span><span><i style="background:var(--fac);border-radius:0"></i>Faculdade</span><span><i style="background:var(--ong);border-radius:0"></i>ONG</span><span><i style="background:var(--red)"></i>Sua região</span></div></div>`;
+function cardServico(s) {
+  return `<a class="svc" href="#servico-${s.id}">
+    <div class="l1"><h3>${esc(s.nome)}</h3><span class="dist">${km(s)}</span></div>
+    <div class="selos">${selos(s)}</div>
+    <p class="peq muted">${esc(s.endereco)} · ${esc(s.bairro)}</p></a>`;
 }
+function mapaSvg(lista, destaque) {
+  const ref = xy(REGIOES[E.regiao]);
+  const p = (s) => {
+    const cls = (destaque && s.id !== destaque ? " apagado" : "") + (s.id === destaque ? " alvo" : "");
+    if (s.tipo === "ceo") return `<circle class="p-ceo${cls}" cx="${s.x}" cy="${s.y}" r="11" data-ir="servico-${s.id}"><title>${esc(s.nome)}</title></circle>`;
+    if (s.tipo === "hospital") return `<rect class="p-hosp${cls}" x="${s.x - 10}" y="${s.y - 10}" width="20" height="20" transform="rotate(45 ${s.x} ${s.y})" data-ir="servico-${s.id}"><title>${esc(s.nome)}</title></rect>`;
+    return `<path class="${s.tipo === "ong" ? "p-ong" : "p-fac"}${cls}" d="M${s.x},${s.y - 15} L${s.x + 14},${s.y + 11} L${s.x - 14},${s.y + 11} Z" data-ir="servico-${s.id}"><title>${esc(s.nome)}</title></path>`;
+  };
+  const ordem = [...lista].sort((a, b) => (a.id === destaque) - (b.id === destaque));
+  return `<div class="mapa"><svg viewBox="${VIEWBOX}" role="img" aria-label="Mapa do município de São Paulo com os serviços"><path class="cidade" d="${CONTORNO}"/>${ordem.map(p).join("")}<circle class="voce" cx="${ref.x}" cy="${ref.y}" r="13"><title>Sua região</title></circle></svg>
+    <div class="legenda"><span><i style="background:var(--brand)"></i>CEO</span><span><i style="background:var(--accent);border-radius:2px"></i>Hospital</span><span><i style="background:var(--fac);border-radius:0"></i>Faculdade</span><span><i style="background:var(--ong);border-radius:0"></i>ONG</span><span><i style="background:var(--danger)"></i>Sua região</span></div></div>`;
+}
+const aviso = (t) => `<div class="aviso">${ic("info")}<span>${t}</span></div>`;
 
 /* ---------- Telas ---------- */
-function telaInicio() {
-  return `<section class="tela">
-    <div class="abertura">
-      <h1>Encontre o lugar certo para o atendimento odontológico</h1>
-      <p>Para famílias e cuidadores de pessoas com deficiência no SUS. Responda 5 perguntas e veja qual serviço tem mais chance de resolver o caso.</p>
-      <a class="btn btn-claro" href="#orientacao" data-acao="novo">Começar orientação</a>
-    </div>
-    <div class="bloco">
-      <span class="rotulo">Casos de exemplo</span>
-      <p class="pequeno muted">Toque em um caso para ver o caminho completo, com as respostas já preenchidas.</p>
-      <div class="casos">${CASOS.map((c, i) => `<button class="caso" data-caso="${i}"><strong>${esc(c.nome)}</strong><span class="pequeno muted">${esc(c.desc)}</span></button>`).join("")}</div>
-    </div>
-    <div class="atalhos">
-      <a class="atalho" href="#servicos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><strong>Serviços perto de você</strong><span class="pequeno muted">31 CEO, 19 hospitais, faculdades e ONG</span></a>
-      <a class="atalho" href="#cuidados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3c-2.5 0-4 2-4 4.5 0 3 1.2 5 2 8 .5 2 1 5.5 2.5 5.5s1.5-4 3.5-4 2 4 3.5 4 2-3.5 2.5-5.5c.8-3 2-5 2-8C20 5 18.5 3 16 3c-1.6 0-2.6 1-4 1S9.6 3 8 3z"/></svg><strong>Cuidados em casa</strong><span class="pequeno muted">Escovação e prevenção</span></a>
-    </div>
-  </section>`;
-}
+const T = {};
 
-function telaPergunta() {
-  const q = PERGUNTAS[estado.passo];
-  const marcada = estado.resp[q.id];
-  return `<section class="tela">
-    <div class="progresso" aria-hidden="true">${PERGUNTAS.map((_, i) => `<span class="${i <= estado.passo ? "feito" : ""}"></span>`).join("")}</div>
-    <span class="rotulo">Pergunta ${estado.passo + 1} de ${PERGUNTAS.length}</span>
-    <h2>${esc(q.titulo)}</h2>
-    <div class="opcoes" role="group" aria-label="${esc(q.titulo)}">${q.opcoes.map((o) => `<button class="opcao" data-resp="${o.v}" aria-pressed="${marcada === o.v}"><strong>${esc(o.t)}</strong>${o.d ? `<small>${esc(o.d)}</small>` : ""}</button>`).join("")}</div>
-    <div class="navq"><button class="btn btn-borda" data-acao="voltar">${estado.passo === 0 ? "Início" : "Voltar"}</button>
-      <button class="btn btn-principal" data-acao="avancar" ${marcada ? "" : "disabled"}>${estado.passo === PERGUNTAS.length - 1 ? "Ver orientação" : "Continuar"}</button></div>
-  </section>`;
-}
-
-function telaResultado() {
-  const r = estado.resp, n = nivel(r), info = NIVEIS[n];
-  const filtro = n === "n3" ? "hospital" : "rcpd";
-  const lista = ordenados(r.regiao, filtro).slice(0, 3);
-  const titulo = n === "n3" ? "Hospitais que mais realizam esse tratamento" : `CEO mais próximos (${REGIOES[r.regiao].nome})`;
-  return `<section class="tela">
-    ${estado.caso != null ? `<div class="aviso"><strong>Caso de exemplo:</strong> ${esc(CASOS[estado.caso].nome)} — ${esc(CASOS[estado.caso].desc)}</div>` : ""}
-    <div class="nivel ${n}"><span class="etiqueta">${info.etiqueta}</span><h2>${info.titulo}</h2><p>${info.texto}</p></div>
-    <div class="bloco"><span class="rotulo">Seu caminho no SUS</span>
-      <ol class="caminho">${info.caminho.map((c, i) => `<li class="${i === info.voce ? "voce" : ""}"><span class="n">${i + 1}</span><span>${esc(c)}${i === info.voce ? ' <strong class="pequeno">← próximo passo</strong>' : ""}</span></li>`).join("")}</ol>
-    </div>
-    ${n !== "urg" ? `<div class="bloco"><span class="rotulo">Confirme com um dentista</span>
-      <p>Antes de ir, fale por vídeo com um cirurgião-dentista da plataforma. Ele confirma o caminho e explica o que pedir no encaminhamento.</p>
-      <a class="btn btn-principal btn-bloco" href="#teleconsulta">Agendar teleconsulta</a></div>
-    <div class="tela"><h3>${titulo}</h3><div class="lista">${lista.map((s) => cartao(s)).join("")}</div>
-      <a class="btn btn-borda btn-bloco" href="#servicos" data-filtro="${filtro}" data-regiao="${r.regiao}">Ver todos no mapa</a></div>` : ""}
-    <p class="pequeno muted">Esta orientação não substitui a avaliação de um profissional. As regras deste protótipo ainda estão em validação.</p>
-    <button class="btn btn-borda btn-bloco" data-acao="novo">Fazer nova orientação</button>
-  </section>`;
-}
-
-function telaServicos() {
-  const lista = ordenados(estado.regiaoServ, estado.filtro);
-  const chips = [["rcpd", "CEO (31)"], ["hospital", "Hospitais (19)"], ["outros", "Faculdades e ONGs (4)"], ["todos", "Todos (54)"]];
-  return `<section class="tela">
-    <h1>Serviços na cidade de São Paulo</h1>
-    <div class="filtros" role="group" aria-label="Filtrar serviços">${chips.map(([v, t]) => `<button class="chip" data-filtro="${v}" aria-pressed="${estado.filtro === v}">${t}</button>`).join("")}</div>
-    <div class="campo"><label for="regiao-serv" class="rotulo">Sua região</label>
-      <select id="regiao-serv">${Object.entries(REGIOES).map(([v, r]) => `<option value="${v}" ${estado.regiaoServ === v ? "selected" : ""}>${r.nome}</option>`).join("")}</select></div>
-    ${mapaSvg(lista, estado.regiaoServ)}
-    ${estado.filtro === "hospital" ? '<p class="pequeno muted">Ordenados pelo número de tratamentos sob anestesia geral realizados no último ano.</p>' : '<p class="pequeno muted">Ordenados pela distância até o centro da sua região. Toque em um ponto do mapa para destacar o serviço.</p>'}
-    <div class="lista">${lista.map((s) => cartao(s)).join("")}</div>
-  </section>`;
-}
-
-function telaTeleconsulta() {
-  const dias = ["Seg 24/11", "Ter 25/11", "Qua 26/11"];
-  const horas = ["09:00", "10:30", "14:00", "15:30", "17:00", "18:30"];
-  if (estado.agendado) return `<section class="tela">
-    <div class="nivel n1"><span class="etiqueta">Pedido registrado (simulação)</span><h2>Teleconsulta em ${esc(estado.agendado)}</h2>
-      <p>No app real, você receberia o link da chamada de vídeo e um lembrete. Tenha à mão os documentos do paciente e, se houver, encaminhamentos anteriores.</p></div>
-    <div class="aviso">Protótipo: nenhuma consulta foi marcada de verdade.</div>
-    <a class="btn btn-principal btn-bloco" href="#inicio">Voltar ao início</a></section>`;
-  return `<section class="tela">
-    <h1>Teleconsulta com dentista</h1>
-    <p class="muted">Uma conversa por vídeo de 20 minutos com um cirurgião-dentista cadastrado. Ele revisa suas respostas e indica o serviço adequado.</p>
-    <div class="aviso">Protótipo: os horários abaixo são ilustrativos.</div>
-    ${dias.map((d) => `<div class="bloco"><span class="rotulo">${d}</span><div class="horarios">${horas.map((h) => `<button class="chip" data-horario="${d}, ${h}" aria-pressed="${estado.horario === `${d}, ${h}`}">${h}</button>`).join("")}</div></div>`).join("")}
-    <button class="btn btn-principal btn-bloco" data-acao="agendar" ${estado.horario ? "" : "disabled"}>Confirmar ${estado.horario ? esc(estado.horario) : "horário"}</button>
-  </section>`;
-}
-
-function telaCuidados() {
-  const dicas = [
-    ["Escovação com flúor, duas vezes ao dia", "Use creme dental com flúor na quantidade indicada pelo dentista para a idade. Para crianças pequenas, a quantidade é bem menor que a de adultos."],
-    ["Posição que dá segurança", "Para quem tem dificuldade de colaborar, escovar com a pessoa sentada ou deitada, com a cabeça apoiada no colo ou no braço do cuidador, costuma ajudar. Peça ao dentista para mostrar a melhor posição."],
-    ["Rotina previsível", "Escovar sempre no mesmo horário e lugar, com o mesmo passo a passo, ajuda pessoas com autismo e outras condições a aceitar a escovação."],
-    ["Atenção ao açúcar entre as refeições", "Doces, sucos e mamadeira com açúcar ao longo do dia aumentam o risco de cárie. Prefira concentrar nas refeições."],
-    ["Quando procurar o dentista logo", "Manchas escuras, dor ao comer, sangramento frequente da gengiva ou mudança de comportamento ao mastigar são sinais para marcar uma avaliação."],
+T.boasvindas = () => {
+  const slides = [
+    { t: "Encontre a porta certa", d: "Para famílias e cuidadores de pessoas com deficiência que precisam de atendimento odontológico no SUS." },
+    { t: "Responda 5 perguntas", d: "Em cerca de 2 minutos, você descobre qual serviço tem mais chance de resolver o caso e como chegar até ele." },
+    { t: "Fale com um dentista", d: "Uma teleorientação confirma o caminho antes de você sair de casa. Este é um protótipo em validação." },
   ];
-  return `<section class="tela">
-    <h1>Cuidados em casa</h1>
-    <div class="aviso">Conteúdo de exemplo, ainda em revisão pela equipe clínica.</div>
-    <div class="dicas">${dicas.map(([t, d], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(t)}</summary><p>${esc(d)}</p></details>`).join("")}</div>
-  </section>`;
-}
+  const s = slides[E.onb];
+  return { semAbas: true, titulo: "", html: `<section class="onb">
+    <div class="arte"><svg viewBox="0 0 120 140" aria-hidden="true"><rect x="0" y="0" width="120" height="140" rx="28" fill="var(--brand)"/><g transform="translate(14 8) scale(.78)"><path d="M20 130V18a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v112z" fill="rgba(255,255,255,.16)"/><path d="M88 10l18 10v104l-18 6z" fill="#F0AA4B"/><circle cx="76" cy="74" r="4.5" fill="#fff"/><path d="M106 34l12-6M106 70h14M106 106l12 6" stroke="#F0AA4B" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+    <div class="secao" style="text-align:center"><span class="eyebrow">Porta Certa</span><h1>${s.t}</h1><p class="muted">${s.d}</p></div>
+    <div class="secao"><div class="pontos" aria-hidden="true">${slides.map((_, i) => `<span class="${i === E.onb ? "on" : ""}"></span>`).join("")}</div>
+      <button class="btn btn-pri btn-bloco" data-acao="onb-prox">${E.onb < slides.length - 1 ? "Continuar" : "Começar"}</button>
+      ${E.onb < slides.length - 1 ? '<button class="btn btn-bloco muted" data-acao="onb-pular">Pular</button>' : ""}</div></section>` };
+};
 
-function telaAssistente() {
-  const sugest = ["Meu filho tem autismo e não deixa o dentista examinar. Por onde começo?", "O que é a Rede de Cuidados à Pessoa com Deficiência?", "Como peço o encaminhamento para o CEO?"];
-  return `<section class="tela">
-    <h1>Assistente</h1>
-    <p class="muted">Tire dúvidas sobre o caminho no SUS. O assistente usa a lista de serviços do app e não faz diagnóstico.</p>
-    <div class="chat" id="chat" aria-live="polite">${estado.chat.map((m) => `<div class="msg ${m.role === "user" ? "eu" : "ia"}">${esc(m.content)}</div>`).join("")}</div>
-    ${estado.chat.length ? "" : `<div class="sugestoes">${sugest.map((s) => `<button class="chip" data-sugestao="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
-    <p id="ia-status" class="pequeno muted" hidden></p>
-    <form class="enviar" id="form-chat"><label for="pergunta" class="rotulo" hidden>Sua pergunta</label>
-      <textarea id="pergunta" placeholder="Escreva sua pergunta" rows="2"></textarea>
-      <button class="btn btn-principal" type="submit" id="btn-enviar">Enviar</button></form>
-  </section>`;
-}
+T.inicio = () => {
+  const r = E.resp, temRes = PERGUNTAS.every((q) => r[q.id]);
+  return { aba: "inicio", titulo: `<span class="marca">${LOGO}Porta Certa</span>`, html: `<section class="tela">
+    <div class="heroi"><div class="col"><h1>Para onde levar ao dentista?</h1><p>Descubra o serviço do SUS com mais chance de resolver o caso, em 2 minutos.</p>
+      <a class="btn btn-claro" href="#orientacao" data-acao="nova">Começar orientação</a></div>${PORTA}</div>
+    ${temRes ? `<a class="linha-item" href="#resultado"><span class="tile-ic" style="color:var(--brand)">${ic("rota")}</span><span class="txt"><strong>Sua última orientação</strong><span class="peq muted">${esc(NIVEIS[nivel(r)].rot)} · ${esc(REGIOES[r.regiao]?.nome || "")}</span></span><span class="seta">${ic("seta")}</span></a>` : ""}
+    <div class="secao"><div class="secao-cab"><h2>Veja como funciona</h2></div><p class="peq muted">Toque em um caso de exemplo para ver o caminho completo.</p>
+      <div class="carrossel">${CASOS.map((c) => `<button class="caso" data-caso="${c.id}"><span class="avatar" aria-hidden="true">${c.ini}</span><strong>${esc(c.nome)}</strong><span class="peq muted">${esc(c.desc)}</span></button>`).join("")}</div></div>
+    <div class="secao"><h2>Explorar</h2><div class="grade2">
+      <a class="tile" href="#servicos"><span class="ic">${ic("pin")}</span><strong>Serviços perto de você</strong><span class="peq muted">31 CEO, 19 hospitais, faculdades e ONG</span></a>
+      <a class="tile" href="#teleconsulta"><span class="ic">${ic("video")}</span><strong>Teleorientação</strong><span class="peq muted">Fale com um dentista por vídeo</span></a>
+      <a class="tile" href="#caminho"><span class="ic">${ic("rota")}</span><strong>Como funciona o SUS</strong><span class="peq muted">Os níveis de atendimento</span></a>
+      <a class="tile" href="#cuidados"><span class="ic">${ic("coracao")}</span><strong>Cuidados em casa</strong><span class="peq muted">Escovação e prevenção</span></a></div></div>
+    <p class="versao">Protótipo · dados de set/2026 · regras em validação clínica</p></section>` };
+};
+
+T.orientacao = () => {
+  if (E.revisao) return T.revisao();
+  const q = PERGUNTAS[E.passo], marc = E.resp[q.id];
+  return { aba: "orientacao", titulo: "Orientação", voltar: true, html: `<section class="tela">
+    <div class="passos"><span class="peq muted">${E.passo + 1} de ${PERGUNTAS.length}</span><div class="barra"><span style="width:${(E.passo + 1) / PERGUNTAS.length * 100}%"></span></div></div>
+    <div class="secao"><h1>${esc(q.titulo)}</h1><p class="muted peq">${esc(q.ajuda)}</p></div>
+    <div class="opcoes" role="radiogroup" aria-label="${esc(q.titulo)}">${q.opcoes.map((o) => `<button class="opcao" role="radio" aria-checked="${marc === o.v}" data-resp="${o.v}"><span class="marca-op"></span><span class="t"><strong>${esc(o.t)}</strong>${o.d ? `<small>${esc(o.d)}</small>` : ""}</span></button>`).join("")}</div>
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="avancar" ${marc ? "" : "disabled"}>${E.passo === PERGUNTAS.length - 1 ? "Revisar respostas" : "Continuar"}</button></div></section>` };
+};
+
+T.revisao = () => {
+  const r = E.resp;
+  const val = (q) => q.opcoes.find((o) => o.v === r[q.id])?.t || "—";
+  return { aba: "orientacao", titulo: "Revisar respostas", voltar: true, html: `<section class="tela">
+    <div class="secao"><h1>Confira as respostas</h1><p class="muted peq">Toque em uma resposta para alterar.</p></div>
+    <div class="cartao resumo"><dl>${PERGUNTAS.map((q, i) => `<div><dt>${ROTULOS[q.id]}</dt><dd><button class="link" data-editar="${i}">${esc(val(q))}</button></dd></div>`).join("")}</dl></div>
+    ${aviso("Esta orientação não é um diagnóstico. Quem decide o tratamento é sempre o cirurgião-dentista.")}
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="ver-resultado">Ver orientação</button></div></section>` };
+};
+
+T.resultado = () => {
+  const r = E.resp;
+  if (!PERGUNTAS.every((q) => r[q.id])) return T.orientacao();
+  const n = nivel(r), N = NIVEIS[n];
+  const lista = N.filtro ? filtrar(N.filtro).slice(0, 3) : [];
+  const caso = E.caso && CASOS.find((c) => c.id === E.caso);
+  return { aba: "orientacao", titulo: "Sua orientação", voltar: "inicio", html: `<section class="tela">
+    ${caso ? `<div class="aviso">${ic("info")}<span><strong>Caso de exemplo:</strong> ${esc(caso.nome)}. ${esc(caso.desc)}</span></div>` : ""}
+    <div class="nivel ${n}"><div class="topo"><span class="ic">${ic(N.ic)}</span><span class="eyebrow">${N.rot}</span></div><h1>${N.tit}</h1><p>${N.txt}</p></div>
+    <div class="cartao"><h2>Por que esta orientação</h2><ul class="lista-check">${motivos(r).map((m) => `<li>${ic("check")}<span>${esc(m)}</span></li>`).join("")}</ul></div>
+    <div class="cartao"><h2>Seu caminho no SUS</h2><ol class="trilha">${N.trilha.map(([q, t], i) => `<li class="${i === N.agora ? "agora" : ""}"><span class="n">${i + 1}</span><span class="txt"><span class="eyebrow">${esc(q)}</span><span>${esc(t)}</span></span></li>`).join("")}</ol></div>
+    <div class="cartao"><h2>O que levar</h2><ul class="lista-check">${N.levar.map((m) => `<li>${ic("check")}<span>${esc(m)}</span></li>`).join("")}</ul></div>
+    ${n !== "urg" ? `<div class="cartao" style="background:var(--brand-soft);border-color:transparent"><div class="topo" style="display:flex;gap:12px;align-items:center"><span class="ic" style="color:var(--brand)">${ic("video")}</span><h2>Confirme com um dentista</h2></div>
+      <p>Uma teleorientação de 20 minutos revisa o caso e explica o que pedir no encaminhamento.</p><a class="btn btn-pri btn-bloco" href="#teleconsulta">Agendar teleorientação</a></div>` : ""}
+    ${lista.length ? `<div class="secao"><div class="secao-cab"><h2>${n === "n3" ? "Hospitais de referência" : "CEO mais próximos"}</h2><a class="link" href="#servicos" data-filtro-ir="${N.filtro}">Ver todos</a></div>
+      ${n === "n3" ? '<p class="peq muted">Os que mais realizaram esse tratamento no último ano. O acesso é pelo CEO, via regulação.</p>' : `<p class="peq muted">Distância até o centro da ${esc(REGIOES[r.regiao].nome)}.</p>`}
+      ${lista.map(cardServico).join("")}</div>` : ""}
+    <div class="acoes-fim"><a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Fazer nova orientação</a></div></section>` };
+};
+
+T.servicos = () => {
+  const lista = filtrar(E.filtro);
+  const segs = [["ceo", "CEO (31)"], ["hospital", "Hospitais"], ["outros", "Outros (4)"]];
+  return { aba: "servicos", titulo: "Serviços", html: `<section class="tela">
+    <div class="segmentos" role="group" aria-label="Tipo de serviço">${segs.map(([v, t]) => `<button data-filtro="${v}" aria-pressed="${E.filtro === v}">${t}</button>`).join("")}</div>
+    <div class="campo"><label for="regiao">Sua região</label><select id="regiao">${Object.entries(REGIOES).map(([v, r]) => `<option value="${v}" ${E.regiao === v ? "selected" : ""}>${r.nome}</option>`).join("")}</select></div>
+    <div class="segmentos" role="group" aria-label="Forma de exibição"><button data-vista="mapa" aria-pressed="${E.vista === "mapa"}">${"Mapa"}</button><button data-vista="lista" aria-pressed="${E.vista === "lista"}">Lista</button></div>
+    ${E.vista === "mapa" ? mapaSvg(lista) + '<p class="peq muted">Toque em um ponto para abrir o serviço.</p>' : ""}
+    <div class="secao"><div class="secao-cab"><h2>${lista.length} ${E.filtro === "hospital" ? "hospitais" : E.filtro === "ceo" ? "CEO" : "locais"}</h2><span class="peq muted">${E.filtro === "hospital" ? "por volume de tratamentos" : "por distância"}</span></div>
+      ${E.filtro === "hospital" ? aviso("Hospitais recebem pacientes encaminhados pelo CEO, via regulação. Não é possível ir direto.") : ""}
+      ${E.filtro === "outros" ? aviso("Faculdades e ONGs complementam a rede do SUS e costumam ter triagem e lista de espera.") : ""}
+      ${lista.map(cardServico).join("")}</div></section>` };
+};
+
+T.servico = (id) => {
+  const s = porId(id);
+  if (!s) return T.servicos();
+  const maps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+  const acesso = { ceo: "Por encaminhamento da Unidade Básica de Saúde (UBS). Informe a condição do paciente ao pedir.",
+    hospital: "Por encaminhamento do CEO, via regulação do SUS. O hospital não recebe sem encaminhamento.",
+    faculdade: "Por triagem da própria faculdade, com lista de espera. Ligue antes de ir.",
+    ong: "Pelos critérios da instituição. Ligue antes de ir." }[s.tipo];
+  return { titulo: TIPO[s.tipo], voltar: "servicos", aba: "servicos", html: `<section class="tela">
+    <div class="secao"><div class="selos">${selos(s)}</div><h1>${esc(s.nome)}</h1><p class="muted">${km(s)} do centro da ${esc(REGIOES[E.regiao].nome)}</p></div>
+    <div class="cartao ficha">
+      <div class="item">${ic("pin")}<div class="txt"><strong>Endereço</strong><p>${esc(s.endereco)}<br>${esc(s.bairro)} · São Paulo – SP</p></div></div>
+      ${s.telefone ? `<div class="item">${ic("fone")}<div class="txt"><strong>Telefone</strong><p id="tel">${esc(s.telefone)}</p></div><button class="copiar" data-copiar="${esc(s.telefone)}">Copiar</button></div>` : ""}
+      <div class="item">${ic("rota")}<div class="txt"><strong>Como ter acesso</strong><p>${acesso}</p></div></div>
+      ${s.tipo === "hospital" ? `<div class="item">${ic("hospital")}<div class="txt"><strong>Tratamento sob anestesia geral</strong><p>${s.internacoes} internações de set/2025 a ago/2026 (SIH/SUS).</p></div></div>` : ""}
+      ${s.obs && s.tipo !== "ceo" ? `<div class="item">${ic("info")}<div class="txt"><strong>Observação</strong><p>${esc(s.obs)}. <a href="${esc(s.fonte)}" target="_blank" rel="noopener">Fonte</a></p></div></div>` : ""}
+    </div>
+    <a class="btn btn-pri btn-bloco" href="${maps}" target="_blank" rel="noopener">${ic("externo")}Como chegar</a>
+    ${mapaSvg(SERVICOS, s.id)}
+    <p class="peq muted">Fonte: ${s.tipo === "ceo" || s.tipo === "hospital" ? "CNES (set/2026)" : "site da instituição (nov/2026)"}. Confirme horários por telefone antes de ir.</p></section>` };
+};
+
+T.teleconsulta = () => {
+  if (E.tele.sala) return { titulo: "Teleorientação", voltar: "teleconsulta-volta", html: `<section class="tela">
+    <div class="sala"><div class="pulso">${ic("video")}</div><h2>Sala de espera</h2><p style="opacity:.85">O cirurgião-dentista vai entrar na chamada em instantes. Mantenha o paciente por perto, se possível.</p></div>
+    ${aviso("Simulação: no protótipo não há chamada de vídeo real.")}
+    <button class="btn btn-borda btn-bloco" data-acao="sair-sala">Sair da sala</button></section>` };
+  if (E.tele.ok) return { titulo: "Teleorientação", voltar: "inicio", html: `<section class="tela">
+    <div class="nivel n1"><div class="topo"><span class="ic">${ic("check")}</span><span class="eyebrow">Agendado · simulação</span></div><h1>${esc(E.tele.dia.rot)}, às ${esc(E.tele.hora)}</h1><p>Você vai receber o link da chamada e um lembrete 1 hora antes.</p></div>
+    <div class="cartao"><h2>Para a conversa</h2><ul class="lista-check">${["Tenha à mão laudos e encaminhamentos anteriores", "Anote as dúvidas que quer fazer", "Se possível, tenha fotos dos dentes do paciente"].map((t) => `<li>${ic("check")}<span>${t}</span></li>`).join("")}</ul></div>
+    <button class="btn btn-pri btn-bloco" data-acao="entrar-sala">${ic("video")}Entrar na sala de espera</button>
+    <button class="btn btn-borda btn-bloco" data-acao="cancelar-tele">Cancelar agendamento</button></section>` };
+  const hoje = new Date(); const dias = [];
+  for (let i = 1; dias.length < 5; i++) { const d = new Date(hoje); d.setDate(hoje.getDate() + i); if (d.getDay() % 6 === 0) continue;
+    dias.push({ k: d.toISOString().slice(0, 10), sem: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), dia: d.getDate(), rot: d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) }); }
+  const horas = ["08:30", "10:00", "11:30", "14:00", "15:30", "17:00"];
+  return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
+    <div class="secao"><h1>Fale com um dentista por vídeo</h1><p class="muted">Uma conversa de 20 minutos com um cirurgião-dentista cadastrado. Ele revisa o caso e indica o serviço e o encaminhamento adequados.</p></div>
+    <div class="cartao"><h2>Escolha o dia</h2><div class="dias">${dias.map((d) => `<button class="dia" data-dia="${d.k}" aria-pressed="${E.tele.dia?.k === d.k}"><small>${esc(d.sem)}</small><b>${d.dia}</b></button>`).join("")}</div></div>
+    <div class="cartao"><h2>Escolha o horário</h2><div class="horas">${horas.map((h) => `<button class="chip" data-hora="${h}" aria-pressed="${E.tele.hora === h}" ${E.tele.dia ? "" : "disabled"}>${h}</button>`).join("")}</div>${E.tele.dia ? "" : '<p class="peq muted">Escolha um dia primeiro.</p>'}</div>
+    ${aviso("Protótipo: os horários são ilustrativos e nenhuma consulta é marcada de verdade.")}
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="confirmar-tele" ${E.tele.dia && E.tele.hora ? "" : "disabled"}>Confirmar</button></div>
+    <script type="application/json" id="dias">${JSON.stringify(dias)}<\/script></section>` };
+};
+
+T.caminho = () => ({ titulo: "Como funciona o SUS", voltar: true, html: `<section class="tela artigo">
+  <h1>Os níveis de atendimento odontológico</h1>
+  <p class="muted">No SUS, cada serviço resolve um tipo de caso. O acesso aos níveis mais especializados é sempre por encaminhamento.</p>
+  <div class="cartao"><ol class="trilha">
+    <li class="agora"><span class="n">1</span><span class="txt"><strong>Unidade Básica de Saúde (UBS)</strong><span class="peq muted">Consulta, limpeza, restaurações simples, acompanhamento e urgências do dia. É a porta de entrada.</span></span></li>
+    <li class="agora"><span class="n">2</span><span class="txt"><strong>Centro de Especialidades Odontológicas (CEO)</strong><span class="peq muted">Canal, extrações, gengiva, prótese e atendimento a pacientes com necessidades especiais. São 31 na cidade de São Paulo. Acesso por encaminhamento da UBS.</span></span></li>
+    <li class="agora"><span class="n">3</span><span class="txt"><strong>Hospital</strong><span class="peq muted">Tratamento sob anestesia geral, para quem não pode ser atendido acordado na cadeira. Acesso por encaminhamento do CEO, via regulação.</span></span></li>
+  </ol></div>
+  <div class="cartao"><h2>Rede de Cuidados à Pessoa com Deficiência</h2><p>É a rede do SUS que organiza o atendimento às pessoas com deficiência. Na cidade, 28 CEO têm adesão formal à rede.</p></div>
+  <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">Descobrir o nível do meu caso</a></section>` });
+
+T.cuidados = () => ({ titulo: "Cuidados em casa", voltar: true, html: `<section class="tela">
+  <div class="secao"><h1>Cuidados em casa</h1><p class="muted">Orientações práticas para o dia a dia.</p></div>
+  ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}
+  ${GUIAS.map((g) => `<a class="linha-item" href="#guia-${g.id}"><span class="tile-ic" style="color:var(--brand)">${ic("livro")}</span><span class="txt"><strong>${esc(g.tit)}</strong><span class="peq muted">${esc(g.res)}</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</section>` });
+
+T.guia = (id) => {
+  const g = GUIAS.find((x) => x.id === id) || GUIAS[0];
+  return { titulo: "Cuidados em casa", voltar: "cuidados", html: `<section class="tela artigo">
+    <span class="eyebrow">Guia</span><h1>${esc(g.tit)}</h1><p class="muted">${esc(g.res)}</p>
+    <div class="cartao"><ol>${g.corpo.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
+    ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}
+    <a class="btn btn-borda btn-bloco" href="#cuidados">Ver outros guias</a></section>` };
+};
+
+T.assistente = () => {
+  const sug = ["Meu filho tem autismo e não deixa o dentista examinar. Por onde começo?", "Como peço o encaminhamento para o CEO?", "Quais faculdades atendem pessoas com deficiência?"];
+  return { aba: "assistente", titulo: "Assistente", html: `<section class="tela">
+    ${E.chat.length ? "" : `<div class="secao"><h1>Como posso ajudar?</h1><p class="muted">Tire dúvidas sobre o caminho no SUS. O assistente usa a lista de serviços do app e não faz diagnóstico.</p></div>
+      <div class="sugestoes">${sug.map((s) => `<button data-sugestao="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
+    <div class="chat" id="chat">${E.chat.map((m) => `<div class="msg ${m.role === "user" ? "eu" : "ia"}">${esc(m.content)}</div>`).join("")}</div>
+    <p id="ia-status" class="peq muted" hidden></p>
+    <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua pergunta</label><textarea id="pergunta" rows="1" placeholder="Escreva sua pergunta"></textarea>
+      <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form></section>` };
+};
+
+T.sobre = () => ({ titulo: "Sobre", voltar: true, html: `<section class="tela">
+  <div class="secao"><span class="marca" style="justify-content:flex-start">${LOGO}<strong>Porta Certa</strong></span><p class="muted">Orientação odontológica no SUS para famílias e cuidadores de pessoas com deficiência.</p></div>
+  <div class="cartao"><h2>Acessibilidade</h2>
+    <button class="linha-item" style="box-shadow:none" data-acao="grande" role="switch" aria-checked="${E.grande}"><span class="txt"><strong>Texto maior</strong><span class="peq muted">${E.grande ? "Ativado" : "Desativado"}</span></span><span class="selo">${E.grande ? "Ligado" : "Desligado"}</span></button></div>
+  <div class="cartao"><h2>De onde vêm os dados</h2><ul class="lista-check">
+    <li>${ic("check")}<span>CNES, competência set/2026: CEO e hospitais, com endereço e telefone.</span></li>
+    <li>${ic("check")}<span>SIH/SUS, set/2025 a ago/2026: tratamentos sob anestesia geral por hospital.</span></li>
+    <li>${ic("check")}<span>Prefeitura de São Paulo, out/2026: lista dos 31 CEO.</span></li>
+    <li>${ic("check")}<span>Sites da FOUSP, UNIP e AACD, nov/2026: faculdades e ONG.</span></li></ul></div>
+  <div class="cartao"><h2>Sobre o protótipo</h2><p>Projeto apresentado na XXVI JoCAPE (FOUSP, 2026), pôster PP-06. As regras de orientação, a teleorientação e o assistente estão em validação clínica. O app não coleta dados pessoais.</p></div>
+  <button class="btn btn-borda btn-bloco" data-acao="rever-onb">Ver apresentação inicial</button>
+  <p class="versao">Versão protótipo 2.0</p></section>` });
 
 /* ---------- Assistente (Claude) ---------- */
-let sample = null, ctl = null;
+let sample = null;
 (async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; } })();
-
-function regrasAssistente() {
-  const ceos = SERVICOS.filter((s) => s.tipo === "ceo").map((s) => `- ${s.nome} (${s.porte}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}`).join("\n");
-  const outros = SERVICOS.filter((s) => s.tipo === "faculdade" || s.tipo === "ong").map((s) => `- ${s.nome} (${s.tipo === "ong" ? "ONG" : "faculdade"}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone}. ${s.obs}`).join("\n");
-  const hosp = SERVICOS.filter((s) => s.tipo === "hospital").map((s) => `- ${s.nome}: ${s.internacoes} tratamentos sob anestesia geral/ano. ${s.endereco}, ${s.bairro}`).join("\n");
+function regras() {
+  const linha = (s) => `- ${s.nome} (${TIPO[s.tipo]}${s.tipo === "hospital" ? `, ${s.internacoes} tratamentos sob anestesia/ano` : ""}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}${s.obs && s.tipo !== "ceo" ? ". " + s.obs : ""}`;
   return `Você é o assistente do protótipo "Porta Certa", que orienta famílias e cuidadores de pessoas com deficiência a encontrar atendimento odontológico no SUS, no município de São Paulo.
 Regras:
 - Responda em português do Brasil, em linguagem simples e acolhedora, em até 120 palavras.
-- Oriente sobre o caminho no SUS: UBS (atenção básica) → CEO da Rede de Cuidados à Pessoa com Deficiência (por encaminhamento da UBS) → tratamento hospitalar sob anestesia geral (por encaminhamento do CEO, via regulação), indicado quando o paciente não pode ser atendido acordado na cadeira.
-- Nunca faça diagnóstico, nunca indique remédios ou doses e nunca prometa vaga ou horário.
-- Em caso de dor forte, inchaço no rosto, sangramento que não para, febre ou dificuldade para respirar ou engolir, oriente procurar atendimento de urgência hoje (UBS ou pronto-socorro; SAMU 192 se houver dificuldade para respirar).
-- Só cite serviços da lista abaixo (dados do CNES de set/2026 e do SIH/SUS). Se não souber, diga que não sabe e sugira a teleconsulta do app.
-- Lembre, quando fizer sentido, que a teleconsulta do app com um dentista confirma o caminho.
-- Este é um protótipo: as orientações estão em validação pela equipe clínica.
+- Caminho no SUS: UBS → CEO (por encaminhamento da UBS; os 31 CEO atendem pacientes com necessidades especiais) → tratamento hospitalar sob anestesia geral (por encaminhamento do CEO, via regulação), para quem não pode ser atendido acordado na cadeira.
+- Nunca faça diagnóstico, nunca indique remédios e nunca prometa vaga ou horário.
+- Dor forte, inchaço no rosto, sangramento que não para, febre ou dificuldade para respirar ou engolir: oriente atendimento de urgência hoje (UBS ou pronto-socorro; SAMU 192 se houver dificuldade para respirar).
+- Só cite serviços da lista abaixo. Se não souber, diga que não sabe e sugira a teleorientação do app.
+- Faculdades e ONG complementam a rede do SUS e costumam ter triagem e lista de espera.
 
-CEO no município de São Paulo (todos os 31 atendem pacientes com necessidades especiais, segundo a Prefeitura):
-${ceos}
-
-Faculdades e ONG com atendimento odontológico a pessoas com deficiência (não substituem a rede do SUS; costumam ter triagem e lista de espera):
-${outros}
-
-Hospitais que realizaram tratamento odontológico sob anestesia geral (set/2025–ago/2026):
-${hosp}`;
+Serviços:
+${SERVICOS.map(linha).join("\n")}`;
 }
-
-function mensagemErro(code) {
-  if (code === "not_granted" || code === "sampling_disabled" || code === "capability_disabled") return "O assistente não está disponível nesta visualização.";
+function erroIA(code) {
+  if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) return "O assistente não está disponível nesta visualização.";
   if (code === "rate_limited") return "Muitas perguntas seguidas. Tente de novo daqui a pouco.";
   if (code === "refused") return "Não consegui responder a essa pergunta. Tente escrever de outro jeito.";
   return "Não consegui responder agora. Tente de novo.";
 }
-
 async function perguntar(texto) {
-  texto = texto.trim();
+  texto = (texto || "").trim();
   if (!texto) return;
-  const status = $("#ia-status");
-  if (!sample) { status.hidden = false; status.textContent = "O assistente funciona quando o app é aberto pelo link do Claude. Nesta visualização ele não está disponível."; return; }
-  estado.chat.push({ role: "user", content: texto });
-  render();
-  const chat = $("#chat");
+  if (!sample) { const st = $("#ia-status"); st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto pelo link do Claude, com sessão iniciada."; return; }
+  E.chat.push({ role: "user", content: texto });
+  desenhar();
   const bolha = document.createElement("div");
   bolha.className = "msg ia"; bolha.textContent = "Pensando…";
-  chat.append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
+  $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
-  ctl = new AbortController();
   try {
-    const turnos = [{ role: "user", content: regrasAssistente() }, ...estado.chat.slice(-8)];
-    const { text } = await sample(turnos, { cache: false, modelTier: "quick", signal: ctl.signal, onText: ({ text }) => { bolha.textContent = text; } });
-    estado.chat.push({ role: "assistant", content: text });
+    const { text } = await sample([{ role: "user", content: regras() }, ...E.chat.slice(-8)], { cache: false, modelTier: "quick", onText: ({ text }) => { bolha.textContent = text; } });
+    E.chat.push({ role: "assistant", content: text });
+    desenhar();
   } catch (e) {
-    const parcial = e && e.text;
-    if (parcial) estado.chat.push({ role: "assistant", content: parcial });
-    else estado.chat.pop();
-    render();
-    const st = $("#ia-status"); st.hidden = false; st.textContent = mensagemErro(e && e.code);
-    return;
+    if (e && e.text) E.chat.push({ role: "assistant", content: e.text }); else E.chat.pop();
+    desenhar();
+    const st = $("#ia-status"); st.hidden = false; st.textContent = erroIA(e && e.code);
   }
-  render();
+  const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
 }
 
-/* ---------- Roteamento e eventos ---------- */
-const VIEWS = { inicio: telaInicio, orientacao: () => estado.resultado ? telaResultado() : telaPergunta(), servicos: telaServicos, assistente: telaAssistente, teleconsulta: telaTeleconsulta, cuidados: telaCuidados };
-function atual() { const h = location.hash.slice(1); return VIEWS[h] ? h : "inicio"; }
-function render() {
-  const v = atual();
-  $("#conteudo").innerHTML = VIEWS[v]();
-  const navAtivo = { teleconsulta: "orientacao", cuidados: "inicio" }[v] || v;
-  document.querySelectorAll("nav.barra a").forEach((a) => { if (a.dataset.nav === navAtivo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+/* ---------- Roteamento ---------- */
+const PAI = { orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", sobre: "inicio", guia: "cuidados", servico: "servicos" };
+let anterior = null, direcao = "entra";
+function rota() {
+  const h = location.hash.slice(1) || "inicio";
+  const m = h.match(/^(servico|guia)-(.+)$/);
+  return m ? { nome: m[1], arg: m[2] } : { nome: T[h] ? h : "inicio" };
 }
-function ir(view) { if (location.hash.slice(1) === view) render(); else location.hash = view; window.scrollTo(0, 0); }
+function desenhar() {
+  if (!E.visto) { pintar(T.boasvindas()); return; }
+  const r = rota();
+  pintar(T[r.nome](r.arg), r);
+}
+function pintar(v, r = {}) {
+  document.body.classList.toggle("sem-abas", !!v.semAbas);
+  $("#titulo").innerHTML = v.titulo || "";
+  $("#btn-voltar").hidden = !v.voltar;
+  $("#btn-sobre").hidden = !!v.semAbas || r.nome === "sobre";
+  $("#conteudo").innerHTML = v.html;
+  const tela = $("#conteudo .tela, #conteudo .onb");
+  if (tela && anterior !== location.hash) tela.classList.add(direcao);
+  anterior = location.hash;
+  document.querySelectorAll("nav.abas a").forEach((a) => a.dataset.aba === v.aba ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+function ir(h, dir = "entra") { direcao = dir; if (location.hash.slice(1) === h) { desenhar(); } else location.hash = h; window.scrollTo(0, 0); }
+function voltar() {
+  const r = rota();
+  if (r.nome === "orientacao" && E.revisao) { E.revisao = false; direcao = "volta"; desenhar(); return; }
+  if (r.nome === "orientacao" && E.passo > 0) { E.passo--; direcao = "volta"; desenhar(); return; }
+  if (r.nome === "teleconsulta" && E.tele.sala) { E.tele.sala = false; direcao = "volta"; desenhar(); return; }
+  ir(PAI[r.nome] || "inicio", "volta");
+}
+window.addEventListener("hashchange", () => { desenhar(); window.scrollTo(0, 0); direcao = "entra"; });
 
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
-document.addEventListener("click", (ev) => {
-  const el = ev.target.closest("button, a, circle, rect, path[data-id]");
+/* ---------- Eventos ---------- */
+$("#btn-voltar").addEventListener("click", voltar);
+document.addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-ir],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar]");
   if (!el) return;
   const d = el.dataset;
-  if (d.caso != null) { const c = CASOS[+d.caso]; estado.resp = { ...c.resp }; estado.caso = +d.caso; estado.resultado = true; estado.passo = PERGUNTAS.length - 1; ir("orientacao"); return; }
-  if (d.acao === "novo") { ev.preventDefault(); estado.resp = {}; estado.passo = 0; estado.resultado = false; estado.caso = null; ir("orientacao"); return; }
-  if (d.resp != null) { estado.resp[PERGUNTAS[estado.passo].id] = d.resp; render(); return; }
-  if (d.acao === "voltar") { if (estado.passo === 0) ir("inicio"); else { estado.passo--; render(); } return; }
-  if (d.acao === "avancar") { if (estado.passo < PERGUNTAS.length - 1) estado.passo++; else { estado.resultado = true; estado.caso = null; } render(); window.scrollTo(0, 0); return; }
-  if (d.filtro && el.tagName === "BUTTON") { estado.filtro = d.filtro; estado.selecionado = null; render(); return; }
-  if (d.filtro && el.tagName === "A") { estado.filtro = d.filtro; estado.regiaoServ = d.regiao || estado.regiaoServ; estado.selecionado = null; return; }
-  if (d.id && (el.tagName === "circle" || el.tagName === "rect" || el.tagName === "path")) { estado.selecionado = d.id; render(); const c = document.getElementById("s-" + d.id); if (c) c.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-  if (d.horario) { estado.horario = d.horario; render(); return; }
-  if (d.acao === "agendar") { estado.agendado = estado.horario; render(); window.scrollTo(0, 0); return; }
+  if (d.ir) { ir(d.ir); return; }
+  if (d.caso) { const c = CASOS.find((x) => x.id === d.caso); E.resp = { ...c.resp }; E.caso = c.id; E.regiao = c.resp.regiao; ir("resultado"); return; }
+  if (d.resp) { E.resp[PERGUNTAS[E.passo].id] = d.resp; desenhar(); return; }
+  if (d.editar != null) { E.passo = +d.editar; E.revisao = false; direcao = "volta"; desenhar(); return; }
+  if (d.filtroIr) { E.filtro = d.filtroIr; return; }
+  if (d.filtro) { E.filtro = d.filtro; desenhar(); return; }
+  if (d.vista) { E.vista = d.vista; desenhar(); return; }
+  if (d.dia) { const dias = JSON.parse($("#dias").textContent); E.tele.dia = dias.find((x) => x.k === d.dia); desenhar(); return; }
+  if (d.hora) { E.tele.hora = d.hora; desenhar(); return; }
   if (d.sugestao) { perguntar(d.sugestao); return; }
-  if (el.getAttribute("href") === "#teleconsulta") { estado.agendado = null; estado.horario = null; }
+  if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); el.textContent = "Copiado"; } catch { const r = document.createRange(); r.selectNodeContents($("#tel")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.textContent = "Selecionado"; } return; }
+  switch (d.acao) {
+    case "onb-prox": if (E.onb < 2) { E.onb++; desenhar(); } else { E.visto = true; ARM.set("visto", true); ir("inicio"); } break;
+    case "onb-pular": E.visto = true; ARM.set("visto", true); ir("inicio"); break;
+    case "rever-onb": E.visto = false; E.onb = 0; desenhar(); window.scrollTo(0, 0); break;
+    case "nova": E.resp = {}; E.passo = 0; E.revisao = false; E.caso = null; if (location.hash === "#orientacao") { ev.preventDefault(); desenhar(); } break;
+    case "avancar": if (E.passo < PERGUNTAS.length - 1) { E.passo++; } else { E.revisao = true; } direcao = "entra"; desenhar(); window.scrollTo(0, 0); break;
+    case "ver-resultado": E.caso = null; E.regiao = E.resp.regiao; ARM.set("resp", E.resp); ARM.set("regiao", E.regiao); E.revisao = false; E.passo = 0; ir("resultado"); break;
+    case "confirmar-tele": E.tele.ok = true; desenhar(); window.scrollTo(0, 0); break;
+    case "entrar-sala": E.tele.sala = true; desenhar(); window.scrollTo(0, 0); break;
+    case "sair-sala": E.tele.sala = false; desenhar(); break;
+    case "cancelar-tele": E.tele = { dia: null, hora: null, ok: false }; desenhar(); break;
+    case "grande": E.grande = !E.grande; ARM.set("grande", E.grande); document.documentElement.classList.toggle("grande", E.grande); desenhar(); break;
+  }
 });
-document.addEventListener("change", (ev) => { if (ev.target.id === "regiao-serv") { estado.regiaoServ = ev.target.value; estado.selecionado = null; render(); } });
-document.addEventListener("submit", (ev) => { if (ev.target.id === "form-chat") { ev.preventDefault(); const t = $("#pergunta").value; perguntar(t); } });
+document.addEventListener("change", (ev) => { if (ev.target.id === "regiao") { E.regiao = ev.target.value; ARM.set("regiao", E.regiao); desenhar(); } });
+document.addEventListener("submit", (ev) => { if (ev.target.id === "form-chat") { ev.preventDefault(); perguntar($("#pergunta").value); } });
+document.addEventListener("keydown", (ev) => { if (ev.target.id === "pergunta" && ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); perguntar(ev.target.value); } });
 
-render();
+desenhar();
 </script>

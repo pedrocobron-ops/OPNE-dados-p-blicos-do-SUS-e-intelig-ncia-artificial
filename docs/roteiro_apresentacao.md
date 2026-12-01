@@ -45,25 +45,25 @@ Por isso propomos uma plataforma digital gratuita. Funciona em três passos. Pri
 
 E eu trouxe aqui o protótipo para mostrar como isso funciona na prática.
 
-## 5. Demonstração no celular (1 min 10 s)
+## 5. Demonstração do Porta Certa no celular (1 min 10 s)
 
-[Pegar o celular, com o app já aberto na tela inicial, e virar a tela para o público.]
+[Pegar o celular, com o Porta Certa já aberto na tela inicial, e virar a tela para o público.]
 
-Esta é a tela inicial. A família toca em "Começar orientação" e responde cinco perguntas. Para ganhar tempo, vou usar um dos casos de exemplo.
+Este é o Porta Certa. Na tela inicial, a família toca em "Começar orientação" e responde cinco perguntas: para quem é o atendimento, o que está acontecendo, se a pessoa consegue ficar na cadeira, se já tentou tratar no CEO e em que região mora. Para ganhar tempo, vou usar um dos casos de exemplo.
 
-[Tocar no caso "Lucas, 8 anos".]
+[Tocar no cartão "Lucas, 8 anos".]
 
-O Lucas tem 8 anos e autismo. Não aceita a cadeira e já tentou tratar as cáries num CEO, sem conseguir. Vejam o que o app responde: o caso pode precisar de tratamento sob anestesia geral. E ele mostra o caminho: primeiro o CEO avalia, depois a regulação agenda, depois o hospital trata. A família sabe exatamente o que pedir e para onde ir.
+O Lucas tem 8 anos e autismo. Não aceita a cadeira e já tentou tratar as cáries num CEO, sem conseguir. Vejam a orientação: o caso pode precisar de tratamento sob anestesia geral. O app explica por quê, mostra o caminho no SUS, primeiro o CEO, depois a regulação, depois o hospital, e diz o que a família deve levar.
 
-[Rolar a tela até os hospitais.]
+[Rolar a tela até "Hospitais de referência" e tocar no primeiro.]
 
-Aqui aparecem os hospitais que mais realizam esse tratamento, com endereço e telefone.
+Aqui estão os hospitais que mais realizam esse tratamento. Cada um tem endereço, telefone, como ter acesso e o botão "Como chegar".
 
 [Tocar em "Serviços" na barra de baixo.]
 
-Nesta aba está o mapa de todos os serviços da cidade. Dá para filtrar por CEO, hospitais ou faculdades e ONGs, e ver o que está mais perto.
+Nesta aba está o mapa da cidade com os 31 CEO, os hospitais, as faculdades e a ONG. Dá para escolher a região e ver o que está mais perto.
 
-[Tocar em "Assistente".]
+[Se der tempo: tocar em "Assistente".]
 
 E temos um assistente com inteligência artificial, que tira dúvidas em linguagem simples, usando só as informações validadas, sem fazer diagnóstico.
 
