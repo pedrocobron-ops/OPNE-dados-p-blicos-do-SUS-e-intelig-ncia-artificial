@@ -290,6 +290,32 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .acess button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .acess button:active { transform: scale(.95); }
 .ouvir-pergunta { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; font-size: .9em; }
+.svc-mini { display: flex; flex-direction: column; gap: 8px; }
+.svc-mini .linha-item { padding: 12px 14px; }
+.caso-pronto { border-radius: var(--r); padding: 18px; background: var(--brand-soft); display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--brand); }
+.caso-pronto .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.falar-de-novo { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; width: 100%; border-radius: 999px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--brand-ink); font-weight: 700; font-size: 1.02em; box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 28%, transparent); transition: transform .25s var(--spring); }
+.falar-de-novo:active { transform: scale(.97); }
+.falar-de-novo[aria-pressed="true"] { background: var(--danger); color: var(--surface); }
+@media (prefers-reduced-motion: no-preference) { .falar-de-novo[aria-pressed="true"] { animation: escuta 1.4s ease-in-out infinite; } }
+.demo-faixa { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: .88em; }
+.demo-faixa button { margin-left: auto; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.passos-tele { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.passos-tele span { display: flex; flex-direction: column; gap: 6px; font-size: .72em; font-weight: 700; color: var(--muted); text-align: center; }
+.passos-tele span::before { content: ""; height: 6px; border-radius: 99px; background: var(--surface-2); transition: background-color .4s; }
+.passos-tele span.feito { color: var(--brand); } .passos-tele span.feito::before { background: var(--brand); }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 700; font-size: .92em; }
+.campo input, .campo select { min-height: 52px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--surface); padding: 10px 14px; color: var(--ink); width: 100%; }
+.campo input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+.campo .ajuda-campo { font-size: .8em; color: var(--muted); }
+.campo .erro { font-size: .84em; color: var(--danger); font-weight: 700; }
+.campo[data-erro] input { border-color: var(--danger); }
+.consent { display: flex; gap: 12px; align-items: flex-start; font-size: .9em; }
+.consent input { width: 24px; height: 24px; flex: none; accent-color: var(--brand); margin-top: 2px; }
+.ag { border-left: 6px solid var(--brand); }
+.ag .quando { font-family: var(--display); font-weight: 700; font-size: 1.15em; }
+.ag.passado { border-left-color: var(--line); opacity: .75; }
 .voz-barra { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); }
 .voz-barra .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .interruptor { width: 52px; height: 32px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background-color .3s; }
@@ -584,7 +610,7 @@ const ILU = [
 const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
 const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
-  chat: [], vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), contraste: ARM.get("contraste", false), devagar: ARM.get("devagar", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
+  chat: [], casoChat: {}, ags: ARM.get("agendamentos", []), perfil: ARM.get("perfil", {}), demo: false, demoPasso: 0, vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { passo: 0, dia: null, hora: null, sala: null }, onb: 0, grande: ARM.get("grande", false), contraste: ARM.get("contraste", false), devagar: ARM.get("devagar", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
 if (E.grande) document.documentElement.classList.add("grande");
 if (E.contraste) document.documentElement.classList.add("contraste");
 const VOZ = () => ({ voice: "rounded", language: "pt-BR", rate: E.devagar ? 0.8 : 0.95 });
@@ -659,6 +685,7 @@ T.inicio = () => {
   const sv = E.salvos.map(porId).filter(Boolean);
   return { aba: "inicio", titulo: `<span class="marca">${LOGO}Porta Certa</span>`, html: `<section class="tela">
     <div class="ola"><div class="t"><span class="muted">${saudacao()}!</span><h1 style="font-size:1.3em">Como podemos ajudar hoje?</h1></div></div>
+    ${proximos().length ? `<a class="linha-item" href="#agendamentos" style="border:2px solid var(--brand)"><span class="ic">${ic("calendario")}</span><span class="txt"><span class="eyebrow">Sua teleorientação</span><strong>${esc(fmtQuando(proximos()[0]))}</strong><span class="peq muted">Paciente: ${esc(proximos()[0].paciente)}</span></span><span class="seta">${ic("seta")}</span></a>` : ""}
     <div class="heroi"><div class="col"><h1>Para onde levar ao dentista?</h1><p>Descubra o serviço do SUS com mais chance de resolver o caso, em 2 minutos.</p>
       <a class="btn btn-claro" href="#orientacao" data-acao="nova">Começar orientação</a></div>${PORTA}</div>
     <div class="atalhos">
@@ -753,30 +780,98 @@ T.servico = (id) => {
     <p class="peq muted">Fonte: ${s.tipo === "ceo" || s.tipo === "hospital" ? "CNES (set/2026)" : "site da instituição (nov/2026)"}. Confirme horários por telefone antes de ir.</p></section>` };
 };
 
+const casoFeito = () => PERGUNTAS.every((q) => E.resp[q.id]);
+const fmtQuando = (a) => `${a.diaRot}, às ${a.hora}`;
+const proximos = () => E.ags.filter((a) => a.status === "confirmado" && new Date(a.k + "T" + a.hora) >= new Date(Date.now() - 3600e3));
+function resumoCaso(r) {
+  const t = (id) => PERGUNTAS.find((q) => q.id === id).opcoes.find((o) => o.v === r[id])?.t || "—";
+  return [["Paciente", t("quem")], ["Situação", t("situacao")], ["Na cadeira", t("cadeira")], ["Tentou no CEO", t("tentou")], ["Região", t("regiao")]];
+}
+const dl = (linhas) => `<div class="cartao resumo"><dl>${linhas.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div>`;
 T.teleconsulta = () => {
-  if (E.tele.sala) return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
-    <div class="sala"><div class="pulso">${ic("video")}</div><h2>Sala de espera</h2><p style="opacity:.85">O cirurgião-dentista vai entrar na chamada em instantes. Mantenha o paciente por perto, se possível.</p></div>
-    ${aviso("Simulação: no protótipo não há chamada de vídeo real.")}
-    <button class="btn btn-borda btn-bloco" data-acao="sair-sala">Sair da sala</button></section>` };
-  if (E.tele.ok) return { titulo: "Teleorientação", voltar: "inicio", html: `<section class="tela">
-    <div class="concluido"><span class="bola">${ic("check")}</span>Agendamento confirmado (simulação)</div>
-    <div class="nivel n1"><div class="topo"><span class="ic">${ic("video")}</span><span class="eyebrow">Teleorientação</span></div><h1>${esc(E.tele.dia.rot)}, às ${esc(E.tele.hora)}</h1><p>Você vai receber o link da chamada e um lembrete 1 hora antes.</p></div>
-    <div class="cartao"><h2>Para a conversa</h2><ul class="lista-check">${["Tenha à mão laudos e encaminhamentos anteriores", "Anote as dúvidas que quer fazer", "Se possível, tenha fotos dos dentes do paciente"].map((t) => `<li>${ic("check")}<span>${t}</span></li>`).join("")}</ul></div>
-    <button class="btn btn-pri btn-bloco" data-acao="entrar-sala">${ic("video")}Entrar na sala de espera</button>
-    <button class="btn btn-borda btn-bloco" data-acao="cancelar-tele">Cancelar agendamento</button></section>` };
-  const hoje = new Date(), dias = [];
-  for (let i = 1; dias.length < 5; i++) { const d = new Date(hoje); d.setDate(hoje.getDate() + i); if (d.getDay() % 6 === 0) continue;
-    dias.push({ k: d.toISOString().slice(0, 10), sem: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), dia: d.getDate(), rot: d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) }); }
-  E._dias = dias;
-  const horas = ["08:30", "10:00", "11:30", "14:00", "15:30", "17:00"];
-  return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
-    <div class="secao"><h1>Fale com um dentista por vídeo</h1><p class="muted">Uma conversa de 20 minutos com um cirurgião-dentista cadastrado. Ele revisa o caso e indica o serviço e o encaminhamento adequados.</p></div>
-    ${PERGUNTAS.every((q) => E.resp[q.id]) ? `<div class="cartao"><span class="eyebrow">O dentista vai receber</span><p><strong>${esc(NIVEIS[nivel(E.resp)].rot)}</strong> · ${esc(PERGUNTAS[0].opcoes.find((o) => o.v === E.resp.quem)?.t || "")} · ${esc(REGIOES[E.resp.regiao]?.nome || "")}</p><p class="peq muted">As respostas da sua orientação, para não precisar repetir.</p></div>` : ""}
-    <div class="cartao"><h2>Escolha o dia</h2><div class="dias">${dias.map((d) => `<button class="dia" data-dia="${d.k}" aria-pressed="${E.tele.dia?.k === d.k}"><small>${esc(d.sem)}</small><b>${d.dia}</b></button>`).join("")}</div></div>
-    <div class="cartao"><h2>Escolha o horário</h2><div class="horas">${horas.map((h) => `<button class="chip" data-hora="${h}" aria-pressed="${E.tele.hora === h}" ${E.tele.dia ? "" : "disabled"}>${h}</button>`).join("")}</div>${E.tele.dia ? "" : '<p class="peq muted">Escolha um dia primeiro.</p>'}</div>
-    ${aviso("Protótipo: os horários são ilustrativos e nenhuma consulta é marcada de verdade.")}
-    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="confirmar-tele" ${E.tele.dia && E.tele.hora ? "" : "disabled"}>Confirmar</button></div></section>` };
+  const P = ["Caso", "Seus dados", "Horário", "Confirmar"], tp = E.tele.passo;
+  const passos = `<div class="passos-tele" aria-label="Passo ${tp + 1} de 4: ${P[tp]}">${P.map((n, i) => `<span class="${i <= tp ? "feito" : ""}">${n}</span>`).join("")}</div>`;
+  const meus = proximos().length ? `<a class="linha-item" href="#agendamentos"><span class="ic">${ic("calendario")}</span><span class="txt"><strong>Meus agendamentos</strong><span class="peq muted">${proximos().length} marcado(s)</span></span><span class="seta">${ic("seta")}</span></a>` : "";
+  // 1. Sem orientação, não há agendamento: o dentista precisa conhecer o caso antes.
+  if (!casoFeito()) return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
+    <div class="secao"><span class="eyebrow">Teleorientação</span><h1>Primeiro, conte o caso</h1>
+      <p class="muted">A teleorientação é uma conversa de 20 minutos com um dentista. Para ele se preparar, e para saber se ela é mesmo o melhor caminho, precisamos entender o caso antes de agendar.</p></div>
+    <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">${ic("doc")}Responder 5 perguntas (2 min)</a>
+    <a class="btn btn-sec btn-bloco" href="#assistente">${ic("mic")}Contar ao assistente, falando</a>
+    ${meus}</section>` };
+  const n = nivel(E.resp);
+  // 2. Urgência não espera agendamento.
+  if (n === "urg") return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
+    <div class="nivel urg"><div class="topo"><span class="ic">${ic("alerta")}</span><span class="eyebrow">Atenção hoje</span></div><h1>Neste caso, não espere a teleorientação</h1>
+      <p>Pelas respostas, há sinais de urgência. Procure a UBS ou um pronto-socorro ainda hoje.</p></div>
+    <a class="btn btn-pri btn-bloco" href="#urgencia">Ver o que fazer agora</a>
+    <a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Refazer a orientação</a></section>` };
+  const N = NIVEIS[n], pf = E.perfil;
+  if (tp === 0) return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">${passos}
+    <div class="secao"><h1>Confira o caso</h1><p class="muted">É isto que o dentista vai receber antes da conversa.</p></div>
+    <div class="nivel ${n}"><div class="topo"><span class="ic">${ic(N.ic)}</span><span class="eyebrow">Orientação: ${N.rot}</span></div><h2>${N.tit}</h2></div>
+    ${dl(resumoCaso(E.resp))}
+    <div class="cartao"><h2>Por que falar com um dentista</h2><ul class="lista-check">${["Confirmar se este é mesmo o melhor caminho para o caso", "Explicar o que pedir na UBS ou no CEO, para não perder viagem", "Dizer quais laudos e exames levar"].map((t) => `<li>${ic("check")}<span>${t}</span></li>`).join("")}</ul></div>
+    <a class="link" href="#orientacao" data-acao="nova">As respostas mudaram? Refazer a orientação</a>
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="tele-prox">Continuar</button></div></section>` };
+  if (tp === 1) {
+    const campo = (id, rot, tipo, ajuda, extra = "") => `<div class="campo" id="c-${id}"><label for="f-${id}">${rot}</label><input id="f-${id}" type="${tipo}" value="${esc(pf[id] || "")}" ${extra}>${ajuda ? `<span class="ajuda-campo">${ajuda}</span>` : ""}<span class="erro" role="alert" hidden></span></div>`;
+    return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">${passos}
+    <div class="secao"><h1>Seus dados</h1><p class="muted">Para o dentista saber com quem vai falar e para enviarmos o link da chamada.</p></div>
+    <form class="cartao" id="form-dados" novalidate>
+      ${campo("responsavel", "Seu nome", "text", "", 'autocomplete="name"')}
+      ${campo("telefone", "WhatsApp ou telefone", "tel", "O link da chamada e o lembrete chegam por aqui.", 'autocomplete="tel" inputmode="tel" placeholder="(11) 90000-0000"')}
+      <div class="campo"><label for="f-relacao">Você é</label><select id="f-relacao">${["Mãe ou pai", "Outro familiar", "Cuidador(a)", "O próprio paciente"].map((o) => `<option ${pf.relacao === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+      ${campo("paciente", "Nome do paciente", "text", "Se for você, repita o seu nome.")}
+      ${campo("sus", "Cartão SUS do paciente (opcional)", "text", "Ajuda no encaminhamento. Pode informar depois.", 'inputmode="numeric"')}
+      <label class="consent"><input type="checkbox" id="f-consent" ${pf.consent ? "checked" : ""}><span>Autorizo o uso destes dados e das respostas da orientação para a teleorientação, conforme a <a href="#privacidade">política de privacidade</a>.</span></label>
+      <span class="erro peq" id="erro-consent" role="alert" style="color:var(--danger);font-weight:700" hidden></span>
+    </form>
+    ${aviso("Protótipo: os dados ficam só neste aparelho. Nenhuma informação é enviada.")}
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="tele-dados">Continuar</button></div></section>` };
+  }
+  if (tp === 2) {
+    const hoje = new Date(), dias = [];
+    for (let i = 1; dias.length < 5; i++) { const d = new Date(hoje); d.setDate(hoje.getDate() + i); if (d.getDay() % 6 === 0) continue;
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      dias.push({ k, sem: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), dia: d.getDate(), rot: d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) }); }
+    E._dias = dias;
+    const ocupados = new Set(E.ags.filter((a) => a.status === "confirmado").map((a) => a.k + a.hora));
+    const horas = ["08:30", "10:00", "11:30", "14:00", "15:30", "17:00"];
+    return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">${passos}
+    <div class="secao"><h1>Escolha o dia e o horário</h1><p class="muted">A conversa dura cerca de 20 minutos, por vídeo ou só por voz.</p></div>
+    <div class="cartao"><h2>Dia</h2><div class="dias">${dias.map((d) => `<button class="dia" data-dia="${d.k}" aria-pressed="${E.tele.dia?.k === d.k}" aria-label="${esc(d.rot)}"><small>${esc(d.sem)}</small><b>${d.dia}</b></button>`).join("")}</div></div>
+    <div class="cartao"><h2>Horário</h2><div class="horas">${horas.map((h) => `<button class="chip" data-hora="${h}" aria-pressed="${E.tele.hora === h}" ${E.tele.dia && !ocupados.has(E.tele.dia.k + h) ? "" : "disabled"}>${h}</button>`).join("")}</div>${E.tele.dia ? "" : '<p class="peq muted">Escolha um dia primeiro.</p>'}</div>
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="tele-prox" ${E.tele.dia && E.tele.hora ? "" : "disabled"}>Continuar</button></div></section>` };
+  }
+  return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">${passos}
+    <div class="secao"><h1>Confirme o agendamento</h1></div>
+    <div class="nivel n1"><div class="topo"><span class="ic">${ic("calendario")}</span><span class="eyebrow">Teleorientação</span></div><h1>${esc(E.tele.dia.rot)}, às ${esc(E.tele.hora)}</h1></div>
+    ${dl([["Paciente", pf.paciente], ["Responsável", `${pf.responsavel} (${pf.relacao})`], ["Contato", pf.telefone], ["Orientação", N.rot]])}
+    ${aviso("Protótipo: nenhuma consulta é marcada de verdade e nenhum dado sai deste aparelho.")}
+    <div class="rodape-fixo"><button class="btn btn-pri" data-acao="confirmar-tele">${ic("check")}Confirmar agendamento</button></div></section>` };
 };
+
+T.agendamentos = () => {
+  if (E.tele.sala) { const a = E.ags.find((x) => x.id === E.tele.sala) || {}; return { titulo: "Sala de espera", voltar: true, html: `<section class="tela">
+    <div class="sala"><div class="pulso">${ic("video")}</div><h2>Olá, ${esc((a.responsavel || "").split(" ")[0])}</h2><p style="opacity:.85">O cirurgião-dentista vai entrar na chamada em instantes. Ele já recebeu o caso de ${esc(a.paciente || "")}. Se possível, mantenha o paciente por perto.</p></div>
+    ${aviso("Simulação: no protótipo não há chamada de vídeo real.")}
+    <button class="btn btn-borda btn-bloco" data-acao="sair-sala">Sair da sala</button></section>` }; }
+  const prox = proximos(), outros = E.ags.filter((a) => !prox.includes(a)).slice(-5).reverse();
+  const card = (a, ativo) => `<div class="cartao ag ${ativo ? "" : "passado"}"><span class="eyebrow">${ativo ? "Confirmado" : a.status === "cancelado" ? "Cancelado" : "Realizado"}</span>
+    <span class="quando">${esc(fmtQuando(a))}</span><p class="peq muted">Paciente: ${esc(a.paciente)} · ${esc(a.nivel)}</p>
+    ${ativo ? `<button class="btn btn-pri btn-bloco" data-sala="${a.id}">${ic("video")}Entrar na sala de espera</button><button class="btn btn-borda btn-bloco" data-cancelar="${a.id}">Cancelar agendamento</button>` : ""}</div>`;
+  return { titulo: "Meus agendamentos", voltar: true, html: `<section class="tela">
+    <div class="secao"><span class="eyebrow">Teleorientação</span><h1>Meus agendamentos</h1></div>
+    ${prox.length ? prox.map((a) => card(a, true)).join("") : `<div class="vazio">${ic("calendario")}<strong>Nenhum agendamento marcado</strong><span class="peq">Faça a orientação e agende uma conversa com um dentista.</span></div>`}
+    <a class="btn btn-sec btn-bloco" href="#teleconsulta">${ic("calendario")}Agendar ${prox.length ? "outra" : "uma"} teleorientação</a>
+    ${outros.length ? `<div class="secao"><h2>Anteriores</h2>${outros.map((a) => card(a, false)).join("")}</div>` : ""}
+    ${E.perfil.responsavel ? `<a class="linha-item" href="#meusdados"><span class="ic">${ic("pessoa")}</span><span class="txt"><strong>Meus dados</strong><span class="peq muted">${esc(E.perfil.responsavel)} · ${esc(E.perfil.telefone)}</span></span><span class="seta">${ic("seta")}</span></a>` : ""}</section>` };
+};
+T.meusdados = () => { const pf = E.perfil; return { titulo: "Meus dados", voltar: true, html: `<section class="tela">
+  <div class="secao"><span class="eyebrow">Cadastro</span><h1>Meus dados</h1><p class="muted">Usados só para a teleorientação. Ficam guardados neste aparelho.</p></div>
+  ${pf.responsavel ? dl([["Nome", pf.responsavel], ["Você é", pf.relacao], ["Contato", pf.telefone], ["Paciente", pf.paciente], ["Cartão SUS", pf.sus || "Não informado"]]) : `<div class="vazio">${ic("pessoa")}<strong>Nenhum dado guardado</strong><span class="peq">Os dados são pedidos só na hora de agendar uma teleorientação.</span></div>`}
+  ${pf.responsavel ? `<button class="btn btn-borda btn-bloco" data-acao="apagar-dados">Apagar meus dados e agendamentos</button>` : ""}</section>` }; };
 
 T.urgencia = () => ({ titulo: "Atenção hoje", voltar: true, html: `<section class="tela artigo">
   <div class="nivel urg"><div class="topo"><span class="ic">${ic("alerta")}</span><span class="eyebrow">Urgência odontológica</span></div><h1>Procure atendimento ainda hoje</h1>
@@ -819,16 +914,23 @@ T.assistente = () => {
   const sug = ["Meu filho tem autismo e não deixa o dentista examinar", "Como peço o encaminhamento para o CEO?", "Minha mãe idosa precisa extrair um dente"];
   const ultIa = [...E.chat].reverse().find((m) => m.role === "assistant");
   const ultimo = E.chat[E.chat.length - 1];
-  const bolhaIa = (m, i) => `<div class="bloco-ia"><div class="msg ia">${esc(m.content)}</div>${tts ? `<button class="ouvir-msg" data-ouvir-msg="${i}" aria-pressed="${E.falandoMsg === i}">${ic("som")}${E.falandoMsg === i ? "Parar" : "Ouvir"}</button>` : ""}</div>`;
+  const miniSvc = (ids) => ids && ids.length ? `<div class="svc-mini">${ids.map(porId).filter(Boolean).map((x) => `<a class="linha-item" href="#servico-${x.id}"><span class="ic">${ic(x.tipo === "hospital" ? "hospital" : x.tipo === "ceo" ? "dente" : "escola")}</span><span class="txt"><strong>${esc(x.nome)}</strong><span class="peq muted">${TIPO[x.tipo]} · ${esc(x.bairro)} · ${km(x)}</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</div>` : "";
+  const bolhaIa = (m, i) => `<div class="bloco-ia"><div class="msg ia">${esc(m.content)}</div>${miniSvc(m.servicos)}${tts ? `<button class="ouvir-msg" data-ouvir-msg="${i}" aria-pressed="${E.falandoMsg === i}">${ic("som")}${E.falandoMsg === i ? "Parar" : "Ouvir"}</button>` : ""}</div>`;
   return { aba: "assistente", titulo: "Assistente", html: `<section class="tela">
     ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p>
       ${tts ? `<button class="ouvir-pergunta" data-acao="ouvir-intro">${ic("som")}Ouvir como funciona</button>` : ""}</div>
       ${dit ? `<div class="falar-grande"><button class="mic-grande" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar com o assistente"}">${ic("mic")}</button><strong>${ouvindo ? "Estou ouvindo… toque para terminar" : "Toque e fale"}</strong><span class="peq" style="opacity:.85">Se preferir, é só falar em vez de escrever.</span></div>` : ""}
-      <div class="sugestoes">${sug.map((x) => `<button data-sugestao="${esc(x)}">${ic("ajuda")}<span>${esc(x)}</span></button>`).join("")}</div>`}
+      <div class="sugestoes">${sug.map((x) => `<button data-sugestao="${esc(x)}">${ic("ajuda")}<span>${esc(x)}</span></button>`).join("")}
+        <button data-acao="demo">${ic("play")}<span><strong>Ver uma conversa de exemplo</strong><br><span class="peq muted">Funciona sem internet, ótimo para mostrar o app</span></span></button></div>`}
+    ${E.demo ? `<div class="demo-faixa">${ic("play")}<span>Conversa de exemplo</span><button data-acao="sair-demo">Sair do exemplo</button></div>` : ""}
     ${barraAcess()}
     ${tts ? `<div class="voz-barra">${ic("som")}<span class="txt"><strong>Ouvir as respostas</strong><span class="peq muted">O assistente lê cada resposta em voz alta</span></span><button class="interruptor" role="switch" aria-checked="${E.vozAuto}" aria-label="Ouvir as respostas" data-acao="voz-auto"></button></div>` : ""}
     <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Conversa com o assistente">${E.chat.map((m, i) => m.role === "user" ? `<div class="msg eu">${esc(m.content)}</div>` : bolhaIa(m, i)).join("")}</div>
     ${ultimo && ultimo.role === "assistant" && ultIa.opcoes && ultIa.opcoes.length ? `<div class="rapidas" role="group" aria-label="Toque em uma resposta">${ultIa.opcoes.map((o) => `<button data-sugestao="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
+    ${ultimo && ultimo.role === "assistant" && casoCompleto(E.casoChat) ? `<div class="caso-pronto"><div style="display:flex;gap:10px;align-items:center"><span style="color:var(--brand)">${ic("check")}</span><h2>Já entendi o caso</h2></div>
+      <div class="chips">${PERGUNTAS.filter((q) => E.casoChat[q.id]).map((q) => `<span class="selo">${esc(q.opcoes.find((o) => o.v === E.casoChat[q.id])?.t || "")}</span>`).join("")}</div>
+      <button class="btn btn-pri btn-bloco" data-acao="caminho-chat">${ic("rota")}Ver meu caminho no SUS</button></div>` : ""}
+    ${ultimo && ultimo.role === "assistant" && dit ? `<button class="falar-de-novo" data-acao="ditar" aria-pressed="${ouvindo}">${ic("mic")}${ouvindo ? "Estou ouvindo… toque para enviar" : "Responder falando"}</button>` : ""}
     <p id="ia-status" class="peq muted" role="status" hidden></p>
     <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua mensagem</label><textarea id="pergunta" rows="1" placeholder="${ouvindo ? "Ouvindo…" : "Escreva ou fale"}"></textarea>
       ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a mensagem"}">${ic("mic")}</button>` : ""}
@@ -841,6 +943,8 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
     <button class="linha-item" data-acao="grande" role="switch" aria-checked="${E.grande}"><span class="ic">${ic("aa")}</span><span class="txt"><strong>Texto maior</strong><span class="peq muted">${E.grande ? "Ativado" : "Desativado"}</span></span><span class="selo">${E.grande ? "Ligado" : "Desligado"}</span></button>
     <button class="linha-item" data-acao="contraste" role="switch" aria-checked="${E.contraste}"><span class="ic">${ic("contraste")}</span><span class="txt"><strong>Alto contraste</strong><span class="peq muted">Cores mais fortes, mais fáceis de ver</span></span><span class="selo">${E.contraste ? "Ligado" : "Desligado"}</span></button>
     ${tts ? `<button class="linha-item" data-acao="devagar" role="switch" aria-checked="${E.devagar}"><span class="ic">${ic("som")}</span><span class="txt"><strong>Fala mais devagar</strong><span class="peq muted">Para a voz do assistente e da orientação</span></span><span class="selo">${E.devagar ? "Ligado" : "Desligado"}</span></button>` : ""}
+    <a class="linha-item" href="#agendamentos"><span class="ic">${ic("calendario")}</span><span class="txt"><strong>Meus agendamentos</strong><span class="peq muted">${proximos().length ? proximos().length + " marcado(s)" : "Nenhum marcado"}</span></span><span class="seta">${ic("seta")}</span></a>
+    <a class="linha-item" href="#meusdados"><span class="ic">${ic("pessoa")}</span><span class="txt"><strong>Meus dados</strong><span class="peq muted">Ver ou apagar</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#ajuda"><span class="ic">${ic("ajuda")}</span><span class="txt"><strong>Perguntas frequentes</strong><span class="peq muted">Dúvidas sobre o app e o SUS</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#privacidade"><span class="ic">${ic("escudo")}</span><span class="txt"><strong>Privacidade</strong><span class="peq muted">Como tratamos as suas informações</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
@@ -853,8 +957,10 @@ T.ajuda = () => ({ titulo: "Perguntas frequentes", voltar: "mais", html: `<secti
 T.privacidade = () => ({ titulo: "Privacidade", voltar: "mais", html: `<section class="tela artigo">
   <div class="secao"><span class="eyebrow">LGPD</span><h1>Suas informações ficam com você</h1></div>
   <div class="cartao"><ul class="lista-check">
-    <li>${ic("check")}<span>Não pedimos nome, documento nem dados de saúde identificáveis.</span></li>
-    <li>${ic("check")}<span>As respostas da orientação e os serviços salvos ficam só neste aparelho.</span></li>
+    <li>${ic("check")}<span>Para usar a orientação, os serviços e o assistente, não pedimos nome nem documento.</span></li>
+    <li>${ic("check")}<span>Só na hora de agendar a teleorientação pedimos nome, contato e o nome do paciente, com a sua autorização. O Cartão SUS é opcional.</span></li>
+    <li>${ic("check")}<span>Você pode ver e apagar seus dados a qualquer momento em Mais › Meus dados.</span></li>
+    <li>${ic("check")}<span>Neste protótipo, tudo fica só neste aparelho. Na versão real, os dados irão para um servidor seguro, conforme a LGPD.</span></li>
     <li>${ic("check")}<span>Ao usar o Assistente, a pergunta é enviada a um serviço de inteligência artificial para gerar a resposta. Não escreva dados pessoais.</span></li>
     <li>${ic("check")}<span>A avaliação com famílias só acontecerá após aprovação de Comitê de Ética em Pesquisa, conforme a Lei Geral de Proteção de Dados.</span></li></ul></div></section>` });
 T.fontes = () => ({ titulo: "Fontes dos dados", voltar: "mais", html: `<section class="tela artigo">
@@ -899,7 +1005,7 @@ function resumoTexto() {
     ...(lista.length ? [``, `Serviços indicados:`, ...lista.map((s) => `- ${s.nome} — ${s.endereco}, ${s.bairro}${s.telefone ? ` — ${s.telefone}` : ""}`)] : []), ``, `Esta orientação não substitui a avaliação de um cirurgião-dentista.`].join("\n");
 }
 function regras() {
-  const linha = (s) => `- ${s.nome} (${TIPO[s.tipo]}${s.tipo === "hospital" ? `, ${s.internacoes} tratamentos sob anestesia/ano` : ""}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}${s.obs && s.tipo !== "ceo" ? ". " + s.obs : ""}`;
+  const linha = (s) => `- [${s.id}] ${s.nome} (${TIPO[s.tipo]}${s.tipo === "hospital" ? `, ${s.internacoes} tratamentos sob anestesia/ano` : ""}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}${s.obs && s.tipo !== "ceo" ? ". " + s.obs : ""}`;
   return `Você é a voz acolhedora do "Porta Certa", app que ajuda famílias e cuidadores de pessoas com deficiência a encontrar atendimento odontológico no SUS, no município de São Paulo. Muitas pessoas que falam com você estão cansadas, preocupadas ou têm dificuldade para ler. Sua resposta também será lida em voz alta.
 
 Como falar:
@@ -907,7 +1013,11 @@ Como falar:
 - Frases curtas e palavras simples. Explique siglas na primeira vez (UBS é o posto de saúde; CEO é o Centro de Especialidades Odontológicas).
 - No máximo 80 palavras. Sem listas, sem asteriscos, sem markdown, sem emojis: texto corrido para ser ouvido.
 - Termine SEMPRE com UMA pergunta simples que ajude a entender o caso ou dar o próximo passo. Pergunte uma coisa por vez. O que costuma importar: idade do paciente; se há dor forte, inchaço ou sangramento agora; se a pessoa consegue ficar sentada na cadeira do dentista; se já tentou tratar num CEO; em que região da cidade mora; se já tem encaminhamento.
-- Na última linha, separada, escreva exatamente "OPÇÕES:" seguido de 2 a 4 respostas curtas para a sua pergunta, separadas por " | ". Exemplo: OPÇÕES: Sim, tem dor forte | Não, sem dor agora
+- Depois do texto, escreva estas linhas finais, nesta ordem, cada uma em sua linha (elas não são lidas em voz alta):
+  OPÇÕES: 2 a 4 respostas curtas para a sua pergunta, separadas por " | ". Exemplo: OPÇÕES: Sim, tem dor forte | Não, sem dor agora
+  DADOS: o que já se sabe do caso pela conversa, só com estes códigos, separados por "; ": quem=crianca|adolescente|adulto; situacao=urgencia|rotina|tratamento|encaminhado; cadeira=sim|ajuda|nao; tentou=sim|nao; regiao=centro|norte|leste|sul|oeste. Repita tudo o que já se sabe; deixe de fora o que ainda não foi dito. Exemplo: DADOS: quem=crianca; cadeira=nao
+  SERVIÇOS: os códigos entre colchetes dos serviços que você citou no texto, separados por vírgula (no máximo 2). Se não citou nenhum, não escreva esta linha.
+- Quando já souber quem, situação, cadeira e região, diga que já entendeu o caso e que a pessoa pode tocar em "Ver meu caminho no SUS"; ponha essa frase como primeira opção.
 
 O que orientar:
 - Caminho no SUS: UBS → CEO (por encaminhamento da UBS; os 31 CEO da cidade atendem pacientes com necessidades especiais) → tratamento em hospital sob anestesia geral (por encaminhamento do CEO, via regulação), para quem não pode ser atendido acordado na cadeira.
@@ -919,12 +1029,37 @@ O que orientar:
 Serviços:
 ${SERVICOS.map(linha).join("\n")}`;
 }
+const CHAVES = /^\s*(OP[ÇC][ÕO]ES|DADOS|SERVI[ÇC]OS)\s*:\s*(.*)$/i;
+const CODIGOS = { quem: ["crianca", "adolescente", "adulto"], situacao: ["urgencia", "rotina", "tratamento", "encaminhado"], cadeira: ["sim", "ajuda", "nao"], tentou: ["sim", "nao"], regiao: Object.keys(REGIOES) };
 function separaOpcoes(t) {
-  const m = String(t || "").match(/\n?\s*OP[ÇC][ÕO]ES\s*:\s*(.*)\s*$/i);
-  if (!m) return { texto: String(t || "").trim(), opcoes: [] };
-  return { texto: t.slice(0, m.index).trim(), opcoes: m[1].split("|").map((x) => x.trim()).filter(Boolean).slice(0, 4) };
+  const linhas = String(t || "").split("\n"), texto = [], r = { opcoes: [], dados: {}, servicos: [] };
+  let meta = false;
+  for (const l of linhas) {
+    const m = l.match(CHAVES);
+    if (!m) { if (!meta) texto.push(l); continue; }
+    meta = true; const k = semAcento(m[1]).slice(0, 3), v = m[2].trim();
+    if (k === "opc") r.opcoes = v.split("|").map((x) => x.trim()).filter(Boolean).slice(0, 4);
+    if (k === "dad") v.split(/[;,]/).forEach((par) => { const [a, b] = par.split("=").map((x) => semAcento(x || "").trim()); if (CODIGOS[a] && CODIGOS[a].includes(b)) r.dados[a] = b; });
+    if (k === "ser") r.servicos = v.split(/[,\s]+/).map((x) => x.replace(/[\[\]]/g, "").trim()).filter((id) => porId(id)).slice(0, 2);
+  }
+  r.texto = texto.join("\n").trim(); return r;
 }
-const limpaParcial = (t) => String(t || "").replace(/\n?\s*OP[ÇC][ÕO]?E?S?\s*:?.*$/i, "").replace(/\n?\s*O?P?[ÇC]?$/, "").trim();
+// Durante a digitação, esconde as linhas finais (OPÇÕES, DADOS, SERVIÇOS), inclusive enquanto ainda estão pela metade.
+function limpaParcial(t) {
+  const out = [];
+  for (const l of String(t || "").split("\n")) {
+    const u = l.trim().toUpperCase();
+    if (CHAVES.test(l) || (u && ["OPÇÕES", "OPCOES", "DADOS", "SERVIÇOS", "SERVICOS"].some((k) => k.startsWith(u)))) break;
+    out.push(l);
+  }
+  return out.join("\n").trim();
+}
+const casoCompleto = (c) => !!(c.quem && c.situacao && c.cadeira && c.regiao);
+function verCaminhoChat() {
+  const c = E.casoChat; if (!casoCompleto(c)) return;
+  E.resp = { quem: c.quem, situacao: c.situacao, cadeira: c.cadeira, tentou: c.tentou || "nao", regiao: c.regiao };
+  E.caso = null; E.regiao = c.regiao; ARM.set("resp", E.resp); ARM.set("regiao", E.regiao); if (tts && falando) tts.stop(); ir("resultado");
+}
 function falarMsg(i) {
   const m = E.chat[i]; if (!tts || !m) return;
   E.falandoMsg = i; marcaOuvir();
@@ -949,7 +1084,8 @@ function erroIA(code) {
 async function perguntar(texto) {
   texto = (texto || "").trim();
   if (!texto) return;
-  if (!sample) { const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada."; } return; }
+  if (/^ver meu caminho/i.test(semAcento(texto)) && casoCompleto(E.casoChat)) { verCaminhoChat(); return; }
+  if (!sample && !E.demo) { const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada. Você pode ver uma conversa de exemplo."; } return; }
   if (tts && falando) tts.stop();
   if (dit && ouvindo) { E.peloMic = false; clearTimeout(ditSilencio); try { await dit.stop(); } catch {} }
   ditTexto = "";
@@ -959,12 +1095,25 @@ async function perguntar(texto) {
   bolha.className = "msg ia"; bolha.innerHTML = '<span class="digitando" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">O assistente está pensando</span>';
   $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
+  if (E.demo) {
+    const rot = roteiroDemo(), p = rot[Math.min(E.demoPasso, rot.length - 1)]; E.demoPasso++;
+    await new Promise((r) => setTimeout(r, 900));
+    if (p.dados) E.casoChat = { ...p.dados };
+    if (E.casoChat.regiao) E.regiao = E.casoChat.regiao;
+    E.chat.push({ role: "assistant", content: p.texto, opcoes: p.opcoes, servicos: p.servicos || [] });
+    desenhar(true); if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
+    const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
+    return;
+  }
   try {
     const hist = E.chat.slice(-8).map((m) => ({ role: m.role, content: m.content }));
-    const { text } = await sample([{ role: "user", content: regras() }, { role: "assistant", content: "Combinado. Vou responder com carinho, de forma curta e terminar com uma pergunta e as OPÇÕES." }, ...hist],
+    const { text } = await sample([{ role: "user", content: regras() }, { role: "assistant", content: "Combinado. Vou responder com carinho, de forma curta, terminar com uma pergunta e depois escrever as linhas OPÇÕES, DADOS e SERVIÇOS." }, ...hist],
       { cache: false, modelTier: "quick", onText: ({ text }) => { const t = limpaParcial(text); if (t) bolha.textContent = t; } });
-    const { texto: resp, opcoes } = separaOpcoes(text);
-    E.chat.push({ role: "assistant", content: resp, opcoes });
+    const { texto: resp, opcoes, dados, servicos } = separaOpcoes(text);
+    E.casoChat = { ...E.casoChat, ...dados };
+    if (E.casoChat.regiao) E.regiao = E.casoChat.regiao;
+    if (casoCompleto(E.casoChat) && !opcoes.some((o) => /ver meu caminho/i.test(semAcento(o)))) opcoes.unshift("Ver meu caminho no SUS");
+    E.chat.push({ role: "assistant", content: resp, opcoes: opcoes.slice(0, 4), servicos });
     desenhar(true);
     if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
   } catch (e) {
@@ -974,6 +1123,30 @@ async function perguntar(texto) {
   }
   const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
 }
+
+/* ---------- Conversa de exemplo (modo apresentação, sem internet) ---------- */
+function roteiroDemo() {
+  const ceo = SERVICOS.find((x) => x.tipo === "ceo" && /itaquera/i.test(x.nome)) || filtrar("ceo")[0];
+  const hosp = [...SERVICOS].filter((x) => x.tipo === "hospital").sort((a, b) => b.internacoes - a.internacoes)[0];
+  return [
+    { pergunta: "Meu filho tem autismo e não deixa o dentista examinar.",
+      texto: "Entendo, deve ser muito cansativo. Muitas famílias passam por isso, e existe atendimento preparado para ele no SUS. Para eu ajudar melhor: quantos anos ele tem?",
+      opcoes: ["Tem 8 anos", "Tem 15 anos", "É adulto"], dados: {} },
+    { texto: "Obrigado. Ele está com dor forte, inchaço ou sangramento hoje?",
+      opcoes: ["Não, mas tem cárie", "Sim, dor forte", "Só quero uma consulta"], dados: { quem: "crianca" } },
+    { texto: "Que bom que não é urgente. Quando ele vai ao dentista, consegue ficar sentado na cadeira, mesmo com ajuda?",
+      opcoes: ["Não consegue", "Só com ajuda", "Sim, consegue"], dados: { quem: "crianca", situacao: "tratamento" } },
+    { texto: "Entendi. Ele já tentou tratar num CEO, o Centro de Especialidades Odontológicas, sem conseguir terminar?",
+      opcoes: ["Sim, já tentou", "Não, ainda não"], dados: { quem: "crianca", situacao: "tratamento", cadeira: "nao" } },
+    { texto: "Obrigado por contar. Nesse caso, o tratamento pode ser feito em hospital, com anestesia geral, e o caminho começa no CEO. Em que região da cidade vocês moram?",
+      opcoes: ["Zona Leste", "Zona Norte", "Zona Sul", "Centro"], dados: { quem: "crianca", situacao: "tratamento", cadeira: "nao", tentou: "sim" } },
+    { texto: `Pronto, já entendi o caso. Perto de vocês fica o ${ceo.nome}. Leve os laudos e conte sobre a tentativa anterior: lá pedem o encaminhamento para o hospital, como o ${hosp.nome}. Toque em "Ver meu caminho no SUS" para ver tudo.`,
+      opcoes: ["Ver meu caminho no SUS", "Tenho outra dúvida"], dados: { quem: "crianca", situacao: "tratamento", cadeira: "nao", tentou: "sim", regiao: "leste" }, servicos: [ceo.id, hosp.id] },
+    { texto: "Claro, pode perguntar. Esta é uma conversa de exemplo; para conversar de verdade, toque em Sair do exemplo.", opcoes: ["Ver meu caminho no SUS"], dados: null },
+  ];
+}
+function iniciarDemo() { E.demo = true; E.demoPasso = 0; E.chat = []; E.casoChat = {}; perguntar(roteiroDemo()[0].pergunta); }
+function sairDemo() { E.demo = false; E.demoPasso = 0; E.chat = []; E.casoChat = {}; if (tts && falando) tts.stop(); desenhar(true); }
 
 /* ---------- Painel inferior ---------- */
 function abrirPainel(id) {
@@ -991,14 +1164,14 @@ $("#painel").addEventListener("touchstart", (e) => { toqueY = e.touches[0].clien
 $("#painel").addEventListener("touchend", (e) => { if (toqueY != null && e.changedTouches[0].clientY - toqueY > 50) fecharPainel(); toqueY = null; });
 
 /* ---------- Roteamento ---------- */
-const PAI = { urgencia: "inicio", orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", mais: "inicio", ajuda: "mais", privacidade: "mais", fontes: "mais", guia: "cuidados", servico: "servicos" };
+const PAI = { agendamentos: "inicio", meusdados: "mais", urgencia: "inicio", orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", mais: "inicio", ajuda: "mais", privacidade: "mais", fontes: "mais", guia: "cuidados", servico: "servicos" };
 let anterior = null, direcao = "entra";
 function rota() {
   const h = location.hash.slice(1) || "inicio";
   const m = h.match(/^(servico|guia)-(.+)$/);
   return m ? { nome: m[1], arg: m[2] } : { nome: T[h] ? h : "inicio" };
 }
-function chaveAtual() { return location.hash + "|" + [E.passo, E.revisao, E.onb, E.visto, E.tele.ok, !!E.tele.sala, E.filtro, E.vista].join(","); }
+function chaveAtual() { return location.hash + "|" + [E.passo, E.revisao, E.onb, E.visto, E.tele.passo, E.tele.sala, E.filtro, E.vista].join(","); }
 function desenhar(semTransicao) {
   const fazer = () => { if (!E.visto) { pintar(T.boasvindas()); return; } const r = rota(); pintar(T[r.nome](r.arg), r); };
   if (!semTransicao && !REDUZ && document.startViewTransition && anterior !== null && anterior !== chaveAtual()) {
@@ -1030,7 +1203,8 @@ function voltar() {
   direcao = "volta";
   if (r.nome === "orientacao" && E.revisao) { E.revisao = false; desenhar(); return; }
   if (r.nome === "orientacao" && E.passo > 0) { E.passo--; desenhar(); return; }
-  if (r.nome === "teleconsulta" && E.tele.sala) { E.tele.sala = false; desenhar(); return; }
+  if (r.nome === "teleconsulta" && E.tele.passo > 0) { E.tele.passo--; desenhar(); return; }
+  if (r.nome === "agendamentos" && E.tele.sala) { E.tele.sala = null; desenhar(); return; }
   ir(PAI[r.nome] || "inicio", "volta");
 }
 function toast(msg) {
@@ -1052,7 +1226,7 @@ document.addEventListener("pointerdown", (ev) => {
   b.append(o); setTimeout(() => o.remove(), 650);
 });
 document.addEventListener("click", async (ev) => {
-  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg]");
+  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg],[data-sala],[data-cancelar]");
   if (!el) return;
   const d = el.dataset;
   if (d.pin) { if (rota().nome === "servicos") abrirPainel(d.pin); else ir("servico-" + d.pin); return; }
@@ -1069,6 +1243,8 @@ document.addEventListener("click", async (ev) => {
   if (d.vista) { E.vista = d.vista; desenhar(true); return; }
   if (d.dia) { E.tele.dia = E._dias.find((x) => x.k === d.dia); vibra(); desenhar(true); return; }
   if (d.hora) { E.tele.hora = d.hora; vibra(); desenhar(true); return; }
+  if (d.sala) { E.tele.sala = d.sala; direcao = "entra"; desenhar(); window.scrollTo(0, 0); return; }
+  if (d.cancelar) { const a = E.ags.find((x) => x.id === d.cancelar); if (a && confirm(`Cancelar a teleorientação de ${fmtQuando(a)}?`)) { a.status = "cancelado"; ARM.set("agendamentos", E.ags); toast("Agendamento cancelado"); desenhar(true); } return; }
   if (d.sugestao) { perguntar(d.sugestao); return; }
   if (d.ouvirMsg != null) { const i = +d.ouvirMsg; if (E.falandoMsg === i) { tts && tts.stop(); E.falandoMsg = -1; marcaOuvir(); } else falarMsg(i); return; }
   if (d.salvar) {
@@ -1079,13 +1255,27 @@ document.addEventListener("click", async (ev) => {
     case "onb-prox": if (E.onb < 2) { E.onb++; desenhar(); } else { E.visto = true; ARM.set("visto", true); ir("inicio"); } break;
     case "onb-pular": E.visto = true; ARM.set("visto", true); ir("inicio"); break;
     case "rever-onb": E.visto = false; E.onb = 0; desenhar(); window.scrollTo(0, 0); break;
-    case "nova": E.resp = {}; E.passo = 0; E.revisao = false; E.caso = null; if (location.hash === "#orientacao") { ev.preventDefault(); desenhar(); } break;
+    case "nova": E.resp = {}; E.passo = 0; E.tele.passo = 0; E.revisao = false; E.caso = null; if (location.hash === "#orientacao") { ev.preventDefault(); desenhar(); } break;
     case "avancar": clearTimeout(window._av); avancar(); break;
     case "ver-resultado": E.caso = null; E.regiao = E.resp.regiao; ARM.set("resp", E.resp); ARM.set("regiao", E.regiao); E.revisao = false; E.passo = 0; ir("resultado"); break;
-    case "confirmar-tele": E.tele.ok = true; desenhar(); window.scrollTo(0, 0); break;
-    case "entrar-sala": E.tele.sala = true; desenhar(); window.scrollTo(0, 0); break;
-    case "sair-sala": E.tele.sala = false; direcao = "volta"; desenhar(); break;
-    case "cancelar-tele": E.tele = { dia: null, hora: null, ok: false }; desenhar(); break;
+    case "tele-prox": E.tele.passo++; direcao = "entra"; desenhar(); window.scrollTo(0, 0); break;
+    case "tele-dados": {
+      const v = (id) => ($("#f-" + id)?.value || "").trim(); let ok = true;
+      const erro = (id, msg) => { const c = $("#c-" + id); if (!c) return; const e = c.querySelector(".erro"); if (msg) { ok = false; c.dataset.erro = "1"; e.hidden = false; e.textContent = msg; } else { delete c.dataset.erro; e.hidden = true; } };
+      erro("responsavel", v("responsavel").length < 3 ? "Escreva o seu nome." : "");
+      erro("telefone", v("telefone").replace(/\D/g, "").length < 10 ? "Informe um telefone com DDD, por exemplo (11) 91234-5678." : "");
+      erro("paciente", v("paciente").length < 2 ? "Escreva o nome do paciente." : "");
+      const cons = $("#f-consent").checked, ec = $("#erro-consent"); ec.hidden = cons; if (!cons) { ok = false; ec.textContent = "Para agendar, é preciso autorizar o uso dos dados."; }
+      if (!ok) { vibra(); const f = document.querySelector("[data-erro] input") || $("#f-consent"); f.focus(); if (tts && E.vozAuto) {} break; }
+      const tel = v("telefone").replace(/\D/g, ""), telFmt = tel.length === 11 ? `(${tel.slice(0, 2)}) ${tel.slice(2, 7)}-${tel.slice(7)}` : `(${tel.slice(0, 2)}) ${tel.slice(2, 6)}-${tel.slice(6)}`;
+      E.perfil = { responsavel: v("responsavel"), telefone: telFmt, relacao: $("#f-relacao").value, paciente: v("paciente"), sus: v("sus"), consent: true };
+      ARM.set("perfil", E.perfil); E.tele.passo = 2; direcao = "entra"; desenhar(); window.scrollTo(0, 0); break; }
+    case "confirmar-tele": {
+      const N = NIVEIS[nivel(E.resp)], a = { id: String(Date.now()), k: E.tele.dia.k, diaRot: E.tele.dia.rot, hora: E.tele.hora, paciente: E.perfil.paciente, responsavel: E.perfil.responsavel, nivel: N.rot, resp: { ...E.resp }, status: "confirmado" };
+      E.ags.push(a); ARM.set("agendamentos", E.ags); E.tele = { passo: 0, dia: null, hora: null, sala: null }; vibra();
+      toast("Agendado! O lembrete chega no seu WhatsApp."); ir("agendamentos"); break; }
+    case "sair-sala": E.tele.sala = null; direcao = "volta"; desenhar(); break;
+    case "apagar-dados": if (confirm("Apagar seus dados e todos os agendamentos deste aparelho?")) { E.perfil = {}; E.ags = []; ARM.set("perfil", {}); ARM.set("agendamentos", []); toast("Dados apagados"); desenhar(true); } break;
     case "fechar-painel": fecharPainel(); break;
     case "ouvir": {
       if (!tts) break;
@@ -1105,6 +1295,9 @@ document.addEventListener("click", async (ev) => {
     case "voz-auto": E.vozAuto = !E.vozAuto; ARM.set("vozAuto", E.vozAuto); el.setAttribute("aria-checked", String(E.vozAuto)); if (!E.vozAuto && tts && falando) tts.stop(); vibra(); break;
     case "contraste": E.contraste = !E.contraste; ARM.set("contraste", E.contraste); document.documentElement.classList.toggle("contraste", E.contraste); vibra(); desenhar(true); break;
     case "devagar": E.devagar = !E.devagar; ARM.set("devagar", E.devagar); vibra(); desenhar(true); if (tts) tts.speak(E.devagar ? "Certo, vou falar mais devagar." : "Certo, vou falar no ritmo normal.", VOZ()).catch(() => {}); break;
+    case "demo": iniciarDemo(); break;
+    case "sair-demo": sairDemo(); break;
+    case "caminho-chat": verCaminhoChat(); break;
     case "ouvir-intro": if (tts) tts.speak(INTRO_FALADA, VOZ()).catch(() => {}); break;
     case "ouvir-pergunta": { if (!tts) break; const q = PERGUNTAS[E.passo];
       tts.speak(`${q.titulo} ${q.ajuda} As opções são: ${q.opcoes.map((o, i) => `${i + 1}, ${o.t}${o.d ? ", " + o.d : ""}`).join(". ")}.`, VOZ()).catch(() => {}); break; }

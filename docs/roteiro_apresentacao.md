@@ -92,6 +92,6 @@ Mais do que mapear serviços, a nossa proposta é transformar dados públicos es
 - [ ] Testar a voz do assistente no celular do Francisco antes de sexta. A voz e o microfone funcionam no Chrome (Android ou computador). No iPhone e no app do Claude no celular, a voz não aparece e o assistente funciona só por texto.
 - [ ] Na primeira vez que tocar no microfone, o celular pede autorização: aceitar antes da apresentação, não na frente da banca.
 - [ ] Deixar o volume do celular no máximo e fazer uma pergunta de teste por voz no local, antes de começar.
-- [ ] Plano B se o ambiente estiver barulhento: tocar na sugestão "Meu filho tem autismo e não deixa o dentista examinar", em vez de falar. A resposta continua sendo lida em voz alta.
+- [ ] Plano B se a internet falhar ou a sala estiver barulhenta: no Assistente, tocar em "Ver uma conversa de exemplo". Ela funciona sem internet: o assistente faz as perguntas sobre o Lucas, mostra os serviços próximos e termina no botão "Ver meu caminho no SUS". Basta ir tocando nas respostas.
 - [ ] Ter prints das telas no celular como plano B, caso a internet falhe.
 - [ ] Ensaiar com cronômetro. A demonstração do assistente por voz é o ponto alto: se passar de 5 minutos, encurte a parte 3 ou a visita ao hospital na parte 5, não o assistente.
