@@ -45,7 +45,7 @@ Por isso propomos uma plataforma digital gratuita. Funciona em três passos. Pri
 
 E eu trouxe aqui o protótipo para mostrar como isso funciona na prática.
 
-## 5. Demonstração do Porta Certa no celular (1 min 10 s)
+## 5. Demonstração do Porta Certa no celular (1 min 30 s)
 
 [Pegar o celular, com o Porta Certa já aberto na tela inicial, e virar a tela para o público.]
 
@@ -63,9 +63,15 @@ Aqui estão os hospitais que mais realizam esse tratamento. Cada um tem endereç
 
 Nesta aba está o mapa da cidade com os 31 CEO, os hospitais, as faculdades e a ONG. Dá para escolher a região e ver o que está mais perto.
 
-[Se der tempo: tocar em "Assistente".]
+[Tocar em "Assistente". Tocar no botão grande do microfone e falar, com calma:] "Meu filho tem autismo e não deixa o dentista examinar."
 
-E temos um assistente com inteligência artificial, que tira dúvidas em linguagem simples, usando só as informações validadas, sem fazer diagnóstico.
+[Parar de falar e esperar. A mensagem é enviada sozinha e a resposta é lida em voz alta. Aproximar o celular do microfone da sala, se houver.]
+
+Pensando em quem tem dificuldade para ler ou escrever, o assistente funciona por voz. A família fala, ele entende, responde em voz alta, com uma linguagem acolhedora, e faz uma pergunta de cada vez para entender o caso. Para responder, basta falar de novo ou tocar num desses botões.
+
+[Mostrar os botões de resposta e, no alto da tela, os botões de acessibilidade.]
+
+Como o público é de pessoas com deficiência, ele também tem texto maior, alto contraste e fala mais devagar. Ele só usa as informações validadas e não faz diagnóstico.
 
 [Abaixar o celular.]
 
@@ -83,6 +89,9 @@ Mais do que mapear serviços, a nossa proposta é transformar dados públicos es
 
 - [ ] Compartilhar o link do protótipo com a conta do Claude do Francisco (menu Compartilhar da página) e testar no celular dele. O link é privado.
 - [ ] No dia, deixar o app aberto na tela inicial antes de começar, com o brilho da tela no máximo.
-- [ ] Se o assistente for mostrado, fazer uma pergunta de teste antes. Na primeira vez, ele pede autorização.
+- [ ] Testar a voz do assistente no celular do Francisco antes de sexta. A voz e o microfone funcionam no Chrome (Android ou computador). No iPhone e no app do Claude no celular, a voz não aparece e o assistente funciona só por texto.
+- [ ] Na primeira vez que tocar no microfone, o celular pede autorização: aceitar antes da apresentação, não na frente da banca.
+- [ ] Deixar o volume do celular no máximo e fazer uma pergunta de teste por voz no local, antes de começar.
+- [ ] Plano B se o ambiente estiver barulhento: tocar na sugestão "Meu filho tem autismo e não deixa o dentista examinar", em vez de falar. A resposta continua sendo lida em voz alta.
 - [ ] Ter prints das telas no celular como plano B, caso a internet falhe.
-- [ ] Ensaiar com cronômetro. Se passar de 5 minutos, encurtar a parte 3 ou pular o assistente na demonstração.
+- [ ] Ensaiar com cronômetro. A demonstração do assistente por voz é o ponto alto: se passar de 5 minutos, encurte a parte 3 ou a visita ao hospital na parte 5, não o assistente.

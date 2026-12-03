@@ -28,6 +28,15 @@
   --accent: #F0AA4B; --accent-2: #F7C873; --accent-soft: #3A2A12; --danger: #F2B8B5; --danger-soft: #3D1C1A;
   --fac: #7FB4DC; --ong: #E08AB5; --ok: #7FD3A7; --shadow: 0 0 0 1px rgba(255,255,255,.04); --shadow-up: 0 0 0 1px rgba(255,255,255,.09); color-scheme: dark }
 :root.grande { --fs: 20px; }
+:root.contraste { --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F0F0F0; --ink: #000000; --muted: #1A1A1A; --line: #000000; --line-soft: #000000;
+  --brand: #00393A; --brand-2: #00393A; --brand-ink: #FFFFFF; --brand-soft: #DDF3F0; --brand-deep: #002324; --accent: #7A3E00; --accent-soft: #FFF1D6;
+  --danger: #8A0000; --danger-soft: #FFE5E5; --ok: #0B5A2A; --shadow: none; --shadow-up: none; color-scheme: light; }
+:root.contraste body { background: #FFFFFF; }
+:root.contraste .cartao, :root.contraste .linha-item, :root.contraste .opcao, :root.contraste .svc, :root.contraste .msg.ia, :root.contraste .sugestoes button, :root.contraste .caso, :root.contraste .atalho .ic { border: 2px solid #000; }
+:root.contraste .heroi, :root.contraste .falar-grande, :root.contraste .sala, :root.contraste #splash { background: #00393A; }
+:root.contraste .btn-pri, :root.contraste .msg.eu { background: #00393A; }
+:root.contraste a, :root.contraste .link { text-decoration: underline; }
+:root.contraste :focus-visible { outline: 4px solid #000; outline-offset: 3px; box-shadow: 0 0 0 7px #FFD400; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -274,8 +283,13 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .ouvir-msg svg { width: 18px; height: 18px; }
 .ouvir-msg[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
 .rapidas { display: flex; flex-wrap: wrap; gap: 8px; }
-.rapidas button { padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--brand); color: var(--brand-deep); background: var(--surface); font-weight: 700; font-size: .9em; transition: transform .25s var(--spring); }
+.rapidas button { min-height: 52px; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--brand); color: var(--brand-deep); background: var(--surface); font-weight: 700; font-size: 1em; transition: transform .25s var(--spring); }
 .rapidas button:active { transform: scale(.95); }
+.acess { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.acess button { min-height: 64px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: .8em; padding: 8px 6px; text-align: center; line-height: 1.15; transition: transform .25s var(--spring), background-color .25s; }
+.acess button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.acess button:active { transform: scale(.95); }
+.ouvir-pergunta { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; font-size: .9em; }
 .voz-barra { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); }
 .voz-barra .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .interruptor { width: 52px; height: 32px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background-color .3s; }
@@ -528,6 +542,7 @@ const IC = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   escudo: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',
+  contraste: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
   aa: '<path d="M4 18l4-12 4 12M5.5 14h5M14 18l3-8 3 8M15 16h4"/>', base: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',
   escola: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>', play: '<path d="M7 5l12 7-12 7z"/>',
   crianca: '<circle cx="12" cy="7" r="3"/><path d="M7 21v-4a5 5 0 0 1 10 0v4M9 13l-3 3M15 13l3 3"/>',
@@ -569,8 +584,10 @@ const ILU = [
 const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
 const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
-  chat: [], vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
+  chat: [], vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), contraste: ARM.get("contraste", false), devagar: ARM.get("devagar", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
 if (E.grande) document.documentElement.classList.add("grande");
+if (E.contraste) document.documentElement.classList.add("contraste");
+const VOZ = () => ({ voice: "rounded", language: "pt-BR", rate: E.devagar ? 0.8 : 0.95 });
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -662,7 +679,7 @@ T.orientacao = () => {
   const q = PERGUNTAS[E.passo], marc = E.resp[q.id];
   return { aba: "orientacao", titulo: "Orientação", voltar: true, html: `<section class="tela">
     <div class="passos"><span class="peq muted">${E.passo + 1} de ${PERGUNTAS.length}</span><div class="barra"><span style="width:${(E.passo + 1) / PERGUNTAS.length * 100}%"></span></div></div>
-    <div class="secao"><h1>${esc(q.titulo)}</h1><p class="muted peq">${esc(q.ajuda)}</p></div>
+    <div class="secao"><h1>${esc(q.titulo)}</h1><p class="muted peq">${esc(q.ajuda)}</p>${tts ? `<button class="ouvir-pergunta" data-acao="ouvir-pergunta">${ic("som")}Ouvir a pergunta</button>` : ""}</div>
     <div class="opcoes" role="radiogroup" aria-label="${esc(q.titulo)}">${q.opcoes.map((o) => `<button class="opcao" role="radio" aria-checked="${marc === o.v}" data-resp="${o.v}"><span class="oic">${ic(o.ic)}</span><span class="t"><strong>${esc(o.t)}</strong>${o.d ? `<small>${esc(o.d)}</small>` : ""}</span><span class="marca-op"></span></button>`).join("")}</div>
     <div class="rodape-fixo"><button class="btn btn-pri" data-acao="avancar" ${marc ? "" : "disabled"}>${E.passo === PERGUNTAS.length - 1 ? "Revisar respostas" : "Continuar"}</button></div></section>` };
 };
@@ -793,19 +810,26 @@ T.guia = (id) => {
     <a class="linha-item" href="#guia-${prox.id}"><span class="ic">${ic(prox.ic)}</span><span class="txt"><span class="eyebrow">Próximo guia</span><strong>${esc(prox.tit)}</strong></span><span class="seta">${ic("seta")}</span></a></section>` };
 };
 
+const barraAcess = () => `<div class="acess" role="group" aria-label="Acessibilidade">
+  <button data-acao="grande" aria-pressed="${E.grande}">${ic("aa")}Texto maior</button>
+  <button data-acao="contraste" aria-pressed="${E.contraste}">${ic("contraste")}Alto contraste</button>
+  ${tts ? `<button data-acao="devagar" aria-pressed="${E.devagar}">${ic("som")}Fala devagar</button>` : ""}</div>`;
+const INTRO_FALADA = "Oi! Eu sou o assistente do Porta Certa. Estou aqui para ajudar a encontrar atendimento de dentista no SUS. Você pode falar comigo: toque no botão grande do microfone, fale com calma e espere. Quando você parar de falar, eu envio sozinho. Depois eu leio a resposta em voz alta e faço uma pergunta de cada vez. Para responder, você pode falar de novo ou tocar em um dos botões com as respostas.";
 T.assistente = () => {
   const sug = ["Meu filho tem autismo e não deixa o dentista examinar", "Como peço o encaminhamento para o CEO?", "Minha mãe idosa precisa extrair um dente"];
   const ultIa = [...E.chat].reverse().find((m) => m.role === "assistant");
   const ultimo = E.chat[E.chat.length - 1];
   const bolhaIa = (m, i) => `<div class="bloco-ia"><div class="msg ia">${esc(m.content)}</div>${tts ? `<button class="ouvir-msg" data-ouvir-msg="${i}" aria-pressed="${E.falandoMsg === i}">${ic("som")}${E.falandoMsg === i ? "Parar" : "Ouvir"}</button>` : ""}</div>`;
   return { aba: "assistente", titulo: "Assistente", html: `<section class="tela">
-    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p></div>
+    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p>
+      ${tts ? `<button class="ouvir-pergunta" data-acao="ouvir-intro">${ic("som")}Ouvir como funciona</button>` : ""}</div>
       ${dit ? `<div class="falar-grande"><button class="mic-grande" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar com o assistente"}">${ic("mic")}</button><strong>${ouvindo ? "Estou ouvindo… toque para terminar" : "Toque e fale"}</strong><span class="peq" style="opacity:.85">Se preferir, é só falar em vez de escrever.</span></div>` : ""}
       <div class="sugestoes">${sug.map((x) => `<button data-sugestao="${esc(x)}">${ic("ajuda")}<span>${esc(x)}</span></button>`).join("")}</div>`}
+    ${barraAcess()}
     ${tts ? `<div class="voz-barra">${ic("som")}<span class="txt"><strong>Ouvir as respostas</strong><span class="peq muted">O assistente lê cada resposta em voz alta</span></span><button class="interruptor" role="switch" aria-checked="${E.vozAuto}" aria-label="Ouvir as respostas" data-acao="voz-auto"></button></div>` : ""}
-    <div class="chat" id="chat">${E.chat.map((m, i) => m.role === "user" ? `<div class="msg eu">${esc(m.content)}</div>` : bolhaIa(m, i)).join("")}</div>
-    ${ultimo && ultimo.role === "assistant" && ultIa.opcoes && ultIa.opcoes.length ? `<div class="rapidas" aria-label="Respostas rápidas">${ultIa.opcoes.map((o) => `<button data-sugestao="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
-    <p id="ia-status" class="peq muted" hidden></p>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Conversa com o assistente">${E.chat.map((m, i) => m.role === "user" ? `<div class="msg eu">${esc(m.content)}</div>` : bolhaIa(m, i)).join("")}</div>
+    ${ultimo && ultimo.role === "assistant" && ultIa.opcoes && ultIa.opcoes.length ? `<div class="rapidas" role="group" aria-label="Toque em uma resposta">${ultIa.opcoes.map((o) => `<button data-sugestao="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
+    <p id="ia-status" class="peq muted" role="status" hidden></p>
     <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua mensagem</label><textarea id="pergunta" rows="1" placeholder="${ouvindo ? "Ouvindo…" : "Escreva ou fale"}"></textarea>
       ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a mensagem"}">${ic("mic")}</button>` : ""}
       <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form></section>` };
@@ -815,6 +839,8 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
   <div class="secao"><span class="marca" style="justify-content:flex-start;font-family:var(--display);font-weight:600;font-size:1.2em">${LOGO}Porta Certa</span><p class="muted">Orientação odontológica no SUS para famílias e cuidadores de pessoas com deficiência.</p></div>
   <div class="lista-menu">
     <button class="linha-item" data-acao="grande" role="switch" aria-checked="${E.grande}"><span class="ic">${ic("aa")}</span><span class="txt"><strong>Texto maior</strong><span class="peq muted">${E.grande ? "Ativado" : "Desativado"}</span></span><span class="selo">${E.grande ? "Ligado" : "Desligado"}</span></button>
+    <button class="linha-item" data-acao="contraste" role="switch" aria-checked="${E.contraste}"><span class="ic">${ic("contraste")}</span><span class="txt"><strong>Alto contraste</strong><span class="peq muted">Cores mais fortes, mais fáceis de ver</span></span><span class="selo">${E.contraste ? "Ligado" : "Desligado"}</span></button>
+    ${tts ? `<button class="linha-item" data-acao="devagar" role="switch" aria-checked="${E.devagar}"><span class="ic">${ic("som")}</span><span class="txt"><strong>Fala mais devagar</strong><span class="peq muted">Para a voz do assistente e da orientação</span></span><span class="selo">${E.devagar ? "Ligado" : "Desligado"}</span></button>` : ""}
     <a class="linha-item" href="#ajuda"><span class="ic">${ic("ajuda")}</span><span class="txt"><strong>Perguntas frequentes</strong><span class="peq muted">Dúvidas sobre o app e o SUS</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#privacidade"><span class="ic">${ic("escudo")}</span><span class="txt"><strong>Privacidade</strong><span class="peq muted">Como tratamos as suas informações</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
@@ -842,16 +868,30 @@ let sample = null, tts = null, dit = null, falando = false, ouvindo = false;
 (async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; } })();
 (async () => { try { tts = window.claude ? await window.claude.use("tts") : null; } catch { tts = null; }
   if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (!falando && E.falandoMsg >= 0) { E.falandoMsg = -1; if (rota().nome === "assistente") marcaOuvir(); } if (rota().nome === "resultado") desenhar(true); }); if (rota().nome === "resultado") desenhar(true); } })();
+let ditTexto = "", ditSilencio = null, ditEnviando = false;
+function mostraDitado(parcial) { const c = $("#pergunta"); if (c) c.value = (ditTexto + (parcial ? " " + parcial : "")).trim(); }
+function armaSilencio() {
+  clearTimeout(ditSilencio);
+  // A pessoa parou de falar por ~1,8 s: encerra o ditado e envia sozinho.
+  ditSilencio = setTimeout(() => { if (ouvindo && E.peloMic) enviarDitado(); }, 1800);
+}
+async function enviarDitado() {
+  if (ditEnviando) return; ditEnviando = true; clearTimeout(ditSilencio);
+  try { if (ouvindo) await dit.stop(); } catch {}
+  const txt = ($("#pergunta")?.value || ditTexto).trim();
+  E.peloMic = false; ditTexto = ""; ditEnviando = false;
+  if (txt) perguntar(txt); else if (rota().nome === "assistente") desenhar(true);
+}
 (async () => { try { dit = window.claude ? await window.claude.use("dictation") : null; } catch { dit = null; }
   if (dit) {
-    dit.onPartial(({ text }) => { const c = $("#pergunta"); if (c) c.placeholder = text; });
-    dit.onFinal(({ text }) => { const c = $("#pergunta"); if (c) { c.value = (c.value ? c.value + " " : "") + text; c.placeholder = "Escreva sua pergunta"; } });
+    dit.onPartial(({ text }) => { mostraDitado(text); armaSilencio(); });
+    dit.onFinal(({ text }) => { ditTexto = (ditTexto + " " + text).trim(); mostraDitado(""); armaSilencio(); });
     dit.onState(({ state }) => {
-      const antes = ouvindo; ouvindo = state === "listening";
-      if (rota().nome === "assistente") {
-        const c = $("#pergunta"), txt = c ? c.value : "";
-        if (antes && !ouvindo && E.peloMic && txt.trim()) { E.peloMic = false; perguntar(txt); return; }
-        desenhar(true); const c2 = $("#pergunta"); if (c2) c2.value = txt; } });
+      const antes = ouvindo; ouvindo = state === "listening" || state === "starting";
+      if (rota().nome !== "assistente") return;
+      if (state === "finishing") return; // as últimas palavras ainda estão chegando
+      if (state === "idle" && E.peloMic) { if (antes || ditTexto) enviarDitado(); else E.peloMic = false; return; }
+      const txt = $("#pergunta")?.value || ""; desenhar(true); const c2 = $("#pergunta"); if (c2) c2.value = txt; });
     if (rota().nome === "assistente") desenhar(true); } })();
 function resumoTexto() {
   const N = NIVEIS[nivel(E.resp)], lista = N.filtro ? filtrar(N.filtro).slice(0, 3) : [];
@@ -888,7 +928,14 @@ const limpaParcial = (t) => String(t || "").replace(/\n?\s*OP[ÇC][ÕO]?E?S?\s*:
 function falarMsg(i) {
   const m = E.chat[i]; if (!tts || !m) return;
   E.falandoMsg = i; marcaOuvir();
-  tts.speak(m.content, { voice: "rounded", language: "pt-BR", rate: 0.95 }).catch(() => { if (E.falandoMsg === i) { E.falandoMsg = -1; marcaOuvir(); } });
+  const falhou = (e) => { if (E.falandoMsg === i) { E.falandoMsg = -1; marcaOuvir(); }
+    const code = e && e.code; if (code === "stopped") return;
+    const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = code === "not_granted" ? "A leitura em voz alta está desligada nas permissões desta página." : "Não consegui ler em voz alta agora. Toque em Ouvir para tentar de novo."; } };
+  const ops = m.opcoes || [];
+  const texto = m.content + (ops.length ? ` Você pode responder: ${ops.slice(0, -1).join(", ")}${ops.length > 1 ? " ou " : ""}${ops[ops.length - 1]}.` : "");
+  const fala = () => tts.speak(texto, VOZ());
+  // Se o microfone ainda estiver aberto, a voz recusa (busy): fecha o ditado e tenta de novo.
+  fala().catch(async (e) => { if (e && e.code === "busy") { try { await dit?.stop(); } catch {} await new Promise((r) => setTimeout(r, 500)); return fala().catch(falhou); } falhou(e); });
 }
 function marcaOuvir() {
   document.querySelectorAll("[data-ouvir-msg]").forEach((b) => { const on = +b.dataset.ouvirMsg === E.falandoMsg; b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic("som") + (on ? "Parar" : "Ouvir"); });
@@ -904,10 +951,12 @@ async function perguntar(texto) {
   if (!texto) return;
   if (!sample) { const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada."; } return; }
   if (tts && falando) tts.stop();
+  if (dit && ouvindo) { E.peloMic = false; clearTimeout(ditSilencio); try { await dit.stop(); } catch {} }
+  ditTexto = "";
   E.chat.push({ role: "user", content: texto });
   desenhar(true);
   const bolha = document.createElement("div");
-  bolha.className = "msg ia"; bolha.innerHTML = '<span class="digitando" aria-label="Pensando"><i></i><i></i><i></i></span>';
+  bolha.className = "msg ia"; bolha.innerHTML = '<span class="digitando" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">O assistente está pensando</span>';
   $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
   try {
@@ -1042,17 +1091,23 @@ document.addEventListener("click", async (ev) => {
       if (!tts) break;
       if (falando) { tts.stop(); break; }
       const N = NIVEIS[nivel(E.resp)];
-      tts.speak(`${N.tit}. ${N.txt} Seu caminho: ${N.trilha.map(([q, t]) => q + ", " + t).join(". ")}.`, { voice: "rounded", language: "pt-BR", rate: 0.95 }).catch(() => {});
+      tts.speak(`${N.tit}. ${N.txt} Seu caminho: ${N.trilha.map(([q, t]) => q + ", " + t).join(". ")}.`, VOZ()).catch(() => {});
       break; }
     case "copiar-resumo": {
       try { await navigator.clipboard.writeText(resumoTexto()); toast("Resumo copiado. Cole no WhatsApp ou no e-mail."); $("#lbl-copiar").textContent = "Copiar de novo"; }
       catch { toast("Não foi possível copiar neste aparelho."); }
       break; }
     case "ditar": if (!dit) break;
-      if (ouvindo) { dit.stop().catch(() => {}); }
-      else { if (tts && falando) tts.stop(); E.peloMic = true; dit.start().catch(() => { E.peloMic = false; }); }
+      if (ouvindo) { enviarDitado(); }
+      else { if (tts && falando) tts.stop(); E.peloMic = true; ditTexto = ""; const c = $("#pergunta"); if (c && c.value.trim()) ditTexto = c.value.trim();
+        dit.start().catch((e) => { E.peloMic = false; const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = e && e.code === "not_granted" ? "O microfone não foi autorizado. Você pode escrever a mensagem." : "Não consegui abrir o microfone. Toque de novo ou escreva a mensagem."; } }); }
       break;
     case "voz-auto": E.vozAuto = !E.vozAuto; ARM.set("vozAuto", E.vozAuto); el.setAttribute("aria-checked", String(E.vozAuto)); if (!E.vozAuto && tts && falando) tts.stop(); vibra(); break;
+    case "contraste": E.contraste = !E.contraste; ARM.set("contraste", E.contraste); document.documentElement.classList.toggle("contraste", E.contraste); vibra(); desenhar(true); break;
+    case "devagar": E.devagar = !E.devagar; ARM.set("devagar", E.devagar); vibra(); desenhar(true); if (tts) tts.speak(E.devagar ? "Certo, vou falar mais devagar." : "Certo, vou falar no ritmo normal.", VOZ()).catch(() => {}); break;
+    case "ouvir-intro": if (tts) tts.speak(INTRO_FALADA, VOZ()).catch(() => {}); break;
+    case "ouvir-pergunta": { if (!tts) break; const q = PERGUNTAS[E.passo];
+      tts.speak(`${q.titulo} ${q.ajuda} As opções são: ${q.opcoes.map((o, i) => `${i + 1}, ${o.t}${o.d ? ", " + o.d : ""}`).join(". ")}.`, VOZ()).catch(() => {}); break; }
     case "grande": E.grande = !E.grande; ARM.set("grande", E.grande); document.documentElement.classList.toggle("grande", E.grande); desenhar(true); break;
   }
 });
