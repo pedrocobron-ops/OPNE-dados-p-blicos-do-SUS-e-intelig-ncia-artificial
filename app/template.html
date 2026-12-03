@@ -59,10 +59,9 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: linear-gradient(160deg, #0B5D5E 0%, #128079 60%, #1E8A83 100%); color: #fff; transition: opacity .55s var(--ease), transform .7s var(--ease); }
 #splash.sai { opacity: 0; transform: scale(1.06); pointer-events: none; }
 #splash .bloco { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding: 24px; }
-#splash svg { width: 132px; height: 154px; overflow: visible; }
-#splash .nome { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: -.02em; }
+#splash .nome { font-size: 2.1rem; }
+#splash .splash-mk { width: 140px; height: 140px; overflow: visible; }
 #splash .lema { font-size: 1rem; opacity: .85; max-width: 260px; }
-#splash .feixe { opacity: 0; }
 
 /* Barras */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--surface) 85%, transparent); }
@@ -71,10 +70,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .barra-topo .in { max-width: 480px; margin: 0 auto; height: var(--bar-h); display: grid; grid-template-columns: 48px 1fr 48px; align-items: center;
   padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
 .barra-topo .titulo { text-align: center; font-family: var(--display); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Marca */
+.wm { font-family: "Lexend", var(--display); font-weight: 600; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+.wm b { font-weight: 600; color: #0B5D5E; }
+:root[data-theme="dark"] .wm b { color: #F7C873; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wm b { color: #F7C873; } }
+#splash .wm, .heroi .wm { color: #FFFFFF; } #splash .wm b { color: #F7C873; }
+.lockup { display: inline-flex; align-items: center; gap: .45em; font-size: 1.05rem; }
+.lockup .mk { width: 1.75em; height: 1.75em; flex: none; }
+.lockup.grande { font-size: 1.35rem; }
+.heroi .heroi-mk { width: 120px; height: 120px; align-self: center; overflow: visible; }
 .icone-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); transition: background-color .2s, transform .25s var(--spring); }
 .icone-btn:active { background: var(--surface-2); transform: scale(.92); }
-.marca { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.marca svg { width: 26px; height: 26px; }
 nav.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: color-mix(in srgb, var(--surface) 86%, transparent);
   backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-top: 1px solid var(--line-soft);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); view-transition-name: abas; }
@@ -129,13 +136,12 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 /* Início */
 .ola { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ola .t { display: flex; flex-direction: column; gap: 2px; }
-.heroi { background: linear-gradient(140deg, #0B5D5E 0%, #1E8A83 100%); color: #fff; border-radius: 28px; padding: 24px 20px; display: grid; grid-template-columns: 1fr 96px; gap: 10px; align-items: end;
+.heroi { background: linear-gradient(140deg, #0B5D5E 0%, #1E8A83 100%); color: #fff; border-radius: 28px; padding: 24px 20px; display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: end;
   position: relative; overflow: hidden; isolation: isolate; box-shadow: 0 16px 36px rgba(11, 93, 94, .28); }
 .heroi::before, .heroi::after { content: ""; position: absolute; border-radius: 50%; z-index: -1; background: rgba(255,255,255,.08); }
 .heroi::before { width: 230px; height: 230px; right: -80px; top: -100px; } .heroi::after { width: 150px; height: 150px; left: -60px; bottom: -80px; }
 .heroi .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .heroi h1 { font-size: 1.42em; } .heroi p { opacity: .9; font-size: .95em; }
-.heroi svg.porta { width: 96px; height: auto; align-self: center; overflow: visible; }
 .urgente { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r); background: var(--danger-soft); color: var(--ink); text-decoration: none; transition: transform .3s var(--ease); }
 .urgente:active { transform: scale(.98); }
 .urgente .ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--danger); color: var(--surface); flex: none; }
@@ -362,10 +368,6 @@ details.faq p { margin-top: 10px; color: var(--muted); }
   .anima.volta > * { animation-name: desliza; }
   @keyframes sobe { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
   @keyframes desliza { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
-  .heroi svg.porta .folha { transform-origin: 20px 70px; transform-box: view-box; animation: abre 1.5s .35s var(--ease) both; }
-  @keyframes abre { from { transform: perspective(300px) rotateY(0deg); } to { transform: perspective(300px) rotateY(-40deg); } }
-  .heroi svg.porta .luz { animation: brilho 3s 1.4s ease-in-out infinite; }
-  @keyframes brilho { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
   .nivel .ic { animation: pop .7s .2s var(--spring) both; } @keyframes pop { from { transform: scale(.3) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .concluido .bola { animation: pop .6s var(--spring) both; }
   .trilha li { animation: sobe .55s var(--ease) both; animation-delay: calc(.3s + var(--j, 0) * 120ms); }
@@ -378,12 +380,16 @@ details.faq p { margin-top: 10px; color: var(--muted); }
   .msg { animation: bolha .42s var(--spring) both; } @keyframes bolha { from { opacity: 0; transform: translateY(10px) scale(.95); } to { opacity: 1; transform: none; } }
   .sala .pulso { animation: pulso 1.8s ease-in-out infinite; } @keyframes pulso { 50% { transform: scale(1.1); box-shadow: 0 0 0 18px rgba(255,255,255,.06); } }
   .onda { animation: onda .6s var(--ease) forwards; } @keyframes onda { to { transform: scale(2.6); opacity: 0; } }
-  /* Splash */
-  #splash .folha { transform-origin: 18px 80px; transform-box: view-box; animation: abre-s 1.1s .35s var(--ease) both; }
-  @keyframes abre-s { from { transform: perspective(340px) rotateY(0); } to { transform: perspective(340px) rotateY(-62deg); } }
-  #splash .luz { animation: acende .9s .45s ease-out both; } @keyframes acende { from { opacity: 0; } to { opacity: 1; } }
-  #splash .feixe { animation: feixe 1.2s .7s var(--ease) both; transform-origin: left center; transform-box: fill-box; }
-  @keyframes feixe { from { opacity: 0; transform: scaleX(.2); } to { opacity: .55; transform: none; } }
+  /* Marca: a porta se abre (mesma geometria em todo lugar) */
+  .mk-folha { transform-box: view-box; transform-origin: 15px 25px; }
+  .splash-mk .mk-folha, .heroi-mk .mk-folha, .ilu .mk-folha { animation: mk-abre 1.2s .35s var(--ease) both; }
+  .heroi-mk .mk-folha { animation-delay: .5s; }
+  @keyframes mk-abre { from { transform: scaleX(1.714) skewY(-16deg); } to { transform: none; } }
+  .splash-mk .mk-luz, .splash-mk .mk-chao { animation: acende .9s .55s ease-out both; }
+  .splash-mk .mk-chao { animation-delay: 1s; }
+  @keyframes acende { from { opacity: 0; } to { opacity: 1; } }
+  .heroi-mk .mk-luz { animation: brilho 3s 1.8s ease-in-out infinite; }
+  @keyframes brilho { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
   #splash .nome { animation: sobe .7s 1s var(--ease) both; } #splash .lema { animation: sobe .7s 1.15s var(--ease) both; }
   /* Ilustrações do onboarding */
   .ilu .flutua { animation: flutua 4.5s ease-in-out infinite; } @keyframes flutua { 50% { transform: translateY(-8px); } }
@@ -404,14 +410,8 @@ details.faq p { margin-top: 10px; color: var(--muted); }
 
 <div id="splash" role="img" aria-label="Porta Certa">
   <div class="bloco">
-    <svg viewBox="0 0 120 150" aria-hidden="true">
-      <defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#F7C873" stop-opacity=".9"/><stop offset="1" stop-color="#F7C873" stop-opacity="0"/></linearGradient></defs><path class="feixe" d="M100 16 L170 0 L170 150 L100 134 Z" fill="url(#gf)"/>
-      <rect x="18" y="12" width="84" height="122" rx="10" fill="rgba(255,255,255,.14)"/>
-      <rect class="luz" x="22" y="16" width="76" height="114" rx="6" fill="#F7C873"/>
-      <g class="folha"><path d="M18 134V22a10 10 0 0 1 10-10h74v122z" fill="#FFFFFF"/><circle cx="88" cy="78" r="5" fill="#E9A23B"/></g>
-      <path d="M8 136h104" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <div class="nome">Porta Certa</div>
+    <svg class="mk splash-mk" viewBox="0 0 48 48" aria-hidden="true"><path class="mk-luz" d="M15 39V12.5A2.5 2.5 0 0 1 17.5 10h13A2.5 2.5 0 0 1 33 12.5V39z" fill="#F7C873"/><path class="mk-chao" d="M16 40.6h16l5.5 3.6h-27z" fill="#F0AA4B"/><g class="mk-folha"><path d="M15 10.5 L25.5 13.5 V41.5 L15 39z" fill="#FFFFFF"/><circle cx="23" cy="27.5" r="1.6" fill="#C97A12"/></g></svg>
+    <div class="nome"><span class="wm">Porta <b>Certa</b></span></div>
     <div class="lema">O cuidado odontológico certo, na primeira vez.</div>
   </div>
 </div>
@@ -582,12 +582,15 @@ const IC = {
   copo: '<path d="M6 4h12l-1.5 16a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.5 9h11"/>', lupa: '<circle cx="10" cy="10" r="6"/><path d="M20 20l-5.5-5.5M10 7v6M7 10h6"/>',
 };
 const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
-const PORTA = `<svg class="porta" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 130V10h68v120z" fill="rgba(255,255,255,.10)"/><path class="luz" d="M22 12h64v118H22z" fill="#F7C873"/><g class="folha"><path d="M20 130V18a8 8 0 0 1 8-8h60v120z" fill="#FFFFFF" opacity=".96"/><path d="M30 24h48v44H30zM30 78h48v42H30z" fill="none" stroke="#0B5D5E" stroke-opacity=".18" stroke-width="3"/><circle cx="76" cy="74" r="4.5" fill="#E9A23B"/></g><path d="M14 130h96" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/></svg>`;
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="26" rx="3" fill="var(--brand)"/><path d="M23 3l5 3v20l-5 3z" fill="var(--accent-2)"/><circle cx="19" cy="17" r="1.8" fill="var(--surface)"/></svg>`;
+/* ---------- Identidade visual: uma única marca, sempre igual ----------
+   Porta entreaberta (branca), luz âmbar por dentro e um caminho de luz no chão.
+   Cores fixas da marca, que não mudam com o tema: verde-petróleo #0B5D5E, âmbar #F7C873 / #F0AA4B, maçaneta #C97A12. */
+const MARCA = (cls = "mk", fundo = true) => `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true">${fundo ? '<rect width="48" height="48" rx="13" fill="#0B5D5E"/>' : ""}<path class="mk-luz" d="M15 39V12.5A2.5 2.5 0 0 1 17.5 10h13A2.5 2.5 0 0 1 33 12.5V39z" fill="#F7C873"/><path class="mk-chao" d="M16 40.6h16l5.5 3.6h-27z" fill="#F0AA4B"/><g class="mk-folha"><path d="M15 10.5 L25.5 13.5 V41.5 L15 39z" fill="#FFFFFF"/><circle cx="23" cy="27.5" r="1.6" fill="#C97A12"/></g></svg>`;
+const NOME = `<span class="wm">Porta <b>Certa</b></span>`;
+const LOCKUP = (cls = "") => `<span class="lockup ${cls}">${MARCA()}${NOME}</span>`;
 const ILU = [
   `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><circle cx="140" cy="130" r="118" fill="var(--brand-soft)"/>
-    <g class="flutua"><rect x="96" y="44" width="92" height="150" rx="10" fill="var(--brand)"/><rect x="102" y="50" width="80" height="140" rx="6" fill="#F7C873"/>
-    <path d="M96 194V54a10 10 0 0 1 10-10h82v150z" fill="var(--surface)" transform="translate(96 0) scale(.62 1) translate(-96 0)"/><circle cx="142" cy="120" r="5" fill="var(--accent)"/></g>
+    <g class="flutua"><svg x="80" y="30" width="120" height="170" viewBox="9 8 30 38" overflow="visible"><path class="mk-luz" d="M15 39V12.5A2.5 2.5 0 0 1 17.5 10h13A2.5 2.5 0 0 1 33 12.5V39z" fill="#F7C873"/><path d="M16 40.6h16l5.5 3.6h-27z" fill="#F0AA4B"/><g class="mk-folha"><path d="M15 10.5 L25.5 13.5 V41.5 L15 39z" fill="#FFFFFF" stroke="#D5E2E0" stroke-width=".4"/><circle cx="23" cy="27.5" r="1.6" fill="#C97A12"/></g></svg></g>
     <path d="M40 214c40-10 160-10 200 0" stroke="var(--brand)" stroke-width="4" stroke-linecap="round" fill="none" opacity=".35"/>
     <g class="surge d2"><circle cx="58" cy="172" r="14" fill="var(--accent)"/><rect x="46" y="188" width="24" height="30" rx="10" fill="var(--accent)"/></g>
     <g class="surge d3"><circle cx="222" cy="178" r="10" fill="var(--fac)"/><rect x="213" y="190" width="18" height="24" rx="8" fill="var(--fac)"/></g></svg>`,
@@ -672,7 +675,7 @@ T.boasvindas = () => {
   ];
   const s = slides[E.onb], ult = E.onb === slides.length - 1;
   return { semAbas: true, html: `<section class="onb" id="onb">
-    <div class="topo-onb"><span class="marca">${LOGO}<strong>Porta Certa</strong></span>${ult ? "<span></span>" : '<button class="link" data-acao="onb-pular">Pular</button>'}</div>
+    <div class="topo-onb">${LOCKUP()}${ult ? "<span></span>" : '<button class="link" data-acao="onb-pular">Pular</button>'}</div>
     <div class="arte">${ILU[E.onb]}</div>
     <div class="texto"><span class="eyebrow">Passo ${E.onb + 1} de 3</span><h1>${s.t}</h1><p class="muted">${s.d}</p></div>
     <div class="secao"><div class="pontos" aria-hidden="true">${slides.map((_, i) => `<span class="${i === E.onb ? "on" : ""}"></span>`).join("")}</div>
@@ -683,11 +686,11 @@ T.boasvindas = () => {
 T.inicio = () => {
   const r = E.resp, temRes = PERGUNTAS.every((q) => r[q.id]);
   const sv = E.salvos.map(porId).filter(Boolean);
-  return { aba: "inicio", titulo: `<span class="marca">${LOGO}Porta Certa</span>`, html: `<section class="tela">
+  return { aba: "inicio", titulo: LOCKUP(), html: `<section class="tela">
     <div class="ola"><div class="t"><span class="muted">${saudacao()}!</span><h1 style="font-size:1.3em">Como podemos ajudar hoje?</h1></div></div>
     ${proximos().length ? `<a class="linha-item" href="#agendamentos" style="border:2px solid var(--brand)"><span class="ic">${ic("calendario")}</span><span class="txt"><span class="eyebrow">Sua teleorientação</span><strong>${esc(fmtQuando(proximos()[0]))}</strong><span class="peq muted">Paciente: ${esc(proximos()[0].paciente)}</span></span><span class="seta">${ic("seta")}</span></a>` : ""}
     <div class="heroi"><div class="col"><h1>Para onde levar ao dentista?</h1><p>Descubra o serviço do SUS com mais chance de resolver o caso, em 2 minutos.</p>
-      <a class="btn btn-claro" href="#orientacao" data-acao="nova">Começar orientação</a></div>${PORTA}</div>
+      <a class="btn btn-claro" href="#orientacao" data-acao="nova">Começar orientação</a></div>${MARCA("mk heroi-mk", false)}</div>
     <div class="atalhos">
       <a class="atalho" href="#servicos"><span class="ic">${ic("pin")}</span>Serviços</a>
       <a class="atalho" href="#teleconsulta"><span class="ic">${ic("video")}</span>Teleorientação</a>
@@ -938,7 +941,7 @@ T.assistente = () => {
 };
 
 T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
-  <div class="secao"><span class="marca" style="justify-content:flex-start;font-family:var(--display);font-weight:600;font-size:1.2em">${LOGO}Porta Certa</span><p class="muted">Orientação odontológica no SUS para famílias e cuidadores de pessoas com deficiência.</p></div>
+  <div class="secao">${LOCKUP("grande")}<p class="muted">Orientação odontológica no SUS para famílias e cuidadores de pessoas com deficiência.</p></div>
   <div class="lista-menu">
     <button class="linha-item" data-acao="grande" role="switch" aria-checked="${E.grande}"><span class="ic">${ic("aa")}</span><span class="txt"><strong>Texto maior</strong><span class="peq muted">${E.grande ? "Ativado" : "Desativado"}</span></span><span class="selo">${E.grande ? "Ligado" : "Desligado"}</span></button>
     <button class="linha-item" data-acao="contraste" role="switch" aria-checked="${E.contraste}"><span class="ic">${ic("contraste")}</span><span class="txt"><strong>Alto contraste</strong><span class="peq muted">Cores mais fortes, mais fáceis de ver</span></span><span class="selo">${E.contraste ? "Ligado" : "Desligado"}</span></button>
@@ -950,7 +953,7 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
     <button class="linha-item" data-acao="rever-onb"><span class="ic">${ic("play")}</span><span class="txt"><strong>Ver apresentação inicial</strong></span><span class="seta">${ic("seta")}</span></button></div>
   <div class="cartao"><span class="eyebrow">Sobre o projeto</span><p>Protótipo do projeto apresentado na XXVI JoCAPE (FOUSP, 2026), pôster PP-06. As regras de orientação, a teleorientação e o assistente estão em validação clínica.</p></div>
-  <p class="versao">Porta Certa · versão protótipo 3.0</p></section>` });
+  <p class="versao">${NOME} · versão protótipo 3.1</p></section>` });
 T.ajuda = () => ({ titulo: "Perguntas frequentes", voltar: "mais", html: `<section class="tela">
   <div class="secao"><span class="eyebrow">Ajuda</span><h1>Perguntas frequentes</h1></div>
   ${FAQ.map(([q, a]) => `<details class="faq"><summary>${esc(q)}${ic("seta")}</summary><p>${esc(a)}</p></details>`).join("")}</section>` });
