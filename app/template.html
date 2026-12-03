@@ -132,7 +132,7 @@ main { max-width: 480px; margin: 0 auto; padding-left: max(16px, env(safe-area-i
 .opcao[aria-checked="true"] .marca-op::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-ink); }
 .opcao .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .opcao .t small { color: var(--muted); font-size: .84em; }
-.rodape-fixo { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 8px); display: flex; gap: 10px; padding-top: 8px; }
+.rodape-fixo { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; padding-block: 16px 8px; margin-inline: -4px; padding-inline: 4px; background: linear-gradient(to top, var(--bg) 78%, transparent); z-index: 2; }
 .rodape-fixo .btn { flex: 1; box-shadow: var(--shadow); }
 .resumo dl { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; }
 .resumo dl div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
@@ -211,6 +211,19 @@ main { max-width: 480px; margin: 0 auto; padding-left: max(16px, env(safe-area-i
 .artigo { display: flex; flex-direction: column; gap: 14px; }
 .artigo ol, .artigo ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; }
 
+/* Urgência, busca, ações */
+.urgente { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--danger-soft); color: var(--ink); text-decoration: none; }
+.urgente .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--danger); color: var(--surface); flex: none; }
+.urgente .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.busca { position: relative; }
+.busca input { width: 100%; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); padding: 10px 12px 10px 44px; color: var(--ink); }
+.busca svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.acoes-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acoes-lado .btn { min-height: 48px; font-size: .92em; }
+.vazio { text-align: center; padding: 24px 12px; color: var(--muted); }
+.numero-grande { font-family: var(--display); font-size: 2.4em; font-weight: 700; color: var(--danger); letter-spacing: .02em; }
+.mic[aria-pressed="true"] { background: var(--danger); color: var(--surface); }
+
 /* Abas inferiores */
 nav.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
@@ -232,7 +245,7 @@ body.sem-abas main { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px
 </style>
 
 <header class="barra-topo"><div class="in">
-  <button class="icone-btn" id="btn-voltar" aria-label="Voltar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button class="icone-btn" id="btn-voltar" aria-label="Voltar" style="visibility:hidden"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="titulo" id="titulo"></div>
   <a class="icone-btn" href="#sobre" id="btn-sobre" aria-label="Sobre e acessibilidade"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a>
 </div></header>
@@ -373,6 +386,10 @@ const IC = {
   lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   externo: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  som: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
 };
 const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const PORTA = `<svg class="porta" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 130V18a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v112z" fill="rgba(255,255,255,.14)"/><path d="M88 10l18 10v104l-18 6z" fill="#F0AA4B"/><path d="M20 130h86" stroke="rgba(255,255,255,.5)" stroke-width="3"/><circle cx="76" cy="74" r="4.5" fill="#fff"/><path d="M106 34l12-6M106 70h14M106 106l12 6" stroke="#F0AA4B" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -382,7 +399,7 @@ const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" widt
 const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
 const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
-  chat: [], tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false) };
+  chat: [], busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false) };
 if (E.grande) document.documentElement.classList.add("grande");
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -451,6 +468,7 @@ T.inicio = () => {
   return { aba: "inicio", titulo: `<span class="marca">${LOGO}Porta Certa</span>`, html: `<section class="tela">
     <div class="heroi"><div class="col"><h1>Para onde levar ao dentista?</h1><p>Descubra o serviço do SUS com mais chance de resolver o caso, em 2 minutos.</p>
       <a class="btn btn-claro" href="#orientacao" data-acao="nova">Começar orientação</a></div>${PORTA}</div>
+    <a class="urgente" href="#urgencia"><span class="ic">${ic("alerta")}</span><span class="txt"><strong>Dor forte ou inchaço agora?</strong><span class="peq">Veja o que fazer hoje</span></span><span class="seta">${ic("seta")}</span></a>
     ${temRes ? `<a class="linha-item" href="#resultado"><span class="tile-ic" style="color:var(--brand)">${ic("rota")}</span><span class="txt"><strong>Sua última orientação</strong><span class="peq muted">${esc(NIVEIS[nivel(r)].rot)} · ${esc(REGIOES[r.regiao]?.nome || "")}</span></span><span class="seta">${ic("seta")}</span></a>` : ""}
     <div class="secao"><div class="secao-cab"><h2>Veja como funciona</h2></div><p class="peq muted">Toque em um caso de exemplo para ver o caminho completo.</p>
       <div class="carrossel">${CASOS.map((c) => `<button class="caso" data-caso="${c.id}"><span class="avatar" aria-hidden="true">${c.ini}</span><strong>${esc(c.nome)}</strong><span class="peq muted">${esc(c.desc)}</span></button>`).join("")}</div></div>
@@ -491,6 +509,7 @@ T.resultado = () => {
   return { aba: "orientacao", titulo: "Sua orientação", voltar: "inicio", html: `<section class="tela">
     ${caso ? `<div class="aviso">${ic("info")}<span><strong>Caso de exemplo:</strong> ${esc(caso.nome)}. ${esc(caso.desc)}</span></div>` : ""}
     <div class="nivel ${n}"><div class="topo"><span class="ic">${ic(N.ic)}</span><span class="eyebrow">${N.rot}</span></div><h1>${N.tit}</h1><p>${N.txt}</p></div>
+    <div class="acoes-lado">${tts ? `<button class="btn btn-sec" data-acao="ouvir">${ic("som")}${falando ? "Parar" : "Ouvir"}</button>` : ""}<button class="btn btn-sec" data-acao="copiar-resumo" ${tts ? "" : 'style="grid-column: span 2"'}>${ic("copiar")}<span id="lbl-copiar">Copiar resumo</span></button></div>
     <div class="cartao"><h2>Por que esta orientação</h2><ul class="lista-check">${motivos(r).map((m) => `<li>${ic("check")}<span>${esc(m)}</span></li>`).join("")}</ul></div>
     <div class="cartao"><h2>Seu caminho no SUS</h2><ol class="trilha">${N.trilha.map(([q, t], i) => `<li class="${i === N.agora ? "agora" : ""}"><span class="n">${i + 1}</span><span class="txt"><span class="eyebrow">${esc(q)}</span><span>${esc(t)}</span></span></li>`).join("")}</ol></div>
     <div class="cartao"><h2>O que levar</h2><ul class="lista-check">${N.levar.map((m) => `<li>${ic("check")}<span>${esc(m)}</span></li>`).join("")}</ul></div>
@@ -502,18 +521,28 @@ T.resultado = () => {
     <div class="acoes-fim"><a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Fazer nova orientação</a></div></section>` };
 };
 
+function filtraBusca(l) {
+  const q = E.busca.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  if (!q) return l;
+  const n = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return l.filter((s) => n(s.nome + " " + s.bairro + " " + s.endereco).includes(q));
+}
+function listaHtml(lista) {
+  return lista.length ? lista.map(cardServico).join("") : `<div class="vazio">Nenhum serviço encontrado para “${esc(E.busca)}”.</div>`;
+}
 T.servicos = () => {
-  const lista = filtrar(E.filtro);
+  const lista = filtraBusca(filtrar(E.filtro));
   const segs = [["ceo", "CEO (31)"], ["hospital", "Hospitais"], ["outros", "Outros (4)"]];
   return { aba: "servicos", titulo: "Serviços", html: `<section class="tela">
     <div class="segmentos" role="group" aria-label="Tipo de serviço">${segs.map(([v, t]) => `<button data-filtro="${v}" aria-pressed="${E.filtro === v}">${t}</button>`).join("")}</div>
+    <div class="busca">${ic("busca")}<label for="busca" class="sr">Buscar por nome ou bairro</label><input id="busca" type="search" placeholder="Buscar por nome ou bairro" value="${esc(E.busca)}" autocomplete="off"></div>
     <div class="campo"><label for="regiao">Sua região</label><select id="regiao">${Object.entries(REGIOES).map(([v, r]) => `<option value="${v}" ${E.regiao === v ? "selected" : ""}>${r.nome}</option>`).join("")}</select></div>
     <div class="segmentos" role="group" aria-label="Forma de exibição"><button data-vista="mapa" aria-pressed="${E.vista === "mapa"}">${"Mapa"}</button><button data-vista="lista" aria-pressed="${E.vista === "lista"}">Lista</button></div>
     ${E.vista === "mapa" ? mapaSvg(lista) + '<p class="peq muted">Toque em um ponto para abrir o serviço.</p>' : ""}
-    <div class="secao"><div class="secao-cab"><h2>${lista.length} ${E.filtro === "hospital" ? "hospitais" : E.filtro === "ceo" ? "CEO" : "locais"}</h2><span class="peq muted">${E.filtro === "hospital" ? "por volume de tratamentos" : "por distância"}</span></div>
+    <div class="secao"><div class="secao-cab"><h2 id="contagem">${lista.length} ${E.filtro === "hospital" ? "hospitais" : E.filtro === "ceo" ? "CEO" : "locais"}</h2><span class="peq muted">${E.filtro === "hospital" ? "por volume de tratamentos" : "por distância"}</span></div>
       ${E.filtro === "hospital" ? aviso("Hospitais recebem pacientes encaminhados pelo CEO, via regulação. Não é possível ir direto.") : ""}
       ${E.filtro === "outros" ? aviso("Faculdades e ONGs complementam a rede do SUS e costumam ter triagem e lista de espera.") : ""}
-      ${lista.map(cardServico).join("")}</div></section>` };
+      <div id="lista-svc" class="secao">${listaHtml(lista)}</div></div></section>` };
 };
 
 T.servico = (id) => {
@@ -535,6 +564,8 @@ T.servico = (id) => {
     </div>
     <a class="btn btn-pri btn-bloco" href="${maps}" target="_blank" rel="noopener">${ic("externo")}Como chegar</a>
     ${mapaSvg(SERVICOS, s.id)}
+    <div class="secao"><h2>Perto daqui</h2>${SERVICOS.filter((x) => x.id !== s.id).map((x) => ({ ...x, dd: distKm(s, x) })).sort((a, b) => a.dd - b.dd).slice(0, 3)
+      .map((x) => `<a class="linha-item" href="#servico-${x.id}"><span class="txt"><strong>${esc(x.nome)}</strong><span class="peq muted">${TIPO[x.tipo]} · ${x.dd.toFixed(1).replace(".", ",")} km deste local</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</div>
     <p class="peq muted">Fonte: ${s.tipo === "ceo" || s.tipo === "hospital" ? "CNES (set/2026)" : "site da instituição (nov/2026)"}. Confirme horários por telefone antes de ir.</p></section>` };
 };
 
@@ -554,12 +585,23 @@ T.teleconsulta = () => {
   const horas = ["08:30", "10:00", "11:30", "14:00", "15:30", "17:00"];
   return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
     <div class="secao"><h1>Fale com um dentista por vídeo</h1><p class="muted">Uma conversa de 20 minutos com um cirurgião-dentista cadastrado. Ele revisa o caso e indica o serviço e o encaminhamento adequados.</p></div>
+    ${PERGUNTAS.every((q) => E.resp[q.id]) ? `<div class="cartao"><span class="eyebrow">O dentista vai receber</span><p><strong>${esc(NIVEIS[nivel(E.resp)].rot)}</strong> · ${esc(PERGUNTAS[0].opcoes.find((o) => o.v === E.resp.quem)?.t || "")} · ${esc(REGIOES[E.resp.regiao]?.nome || "")}</p><p class="peq muted">As respostas da sua orientação, para não precisar repetir.</p></div>` : ""}
     <div class="cartao"><h2>Escolha o dia</h2><div class="dias">${dias.map((d) => `<button class="dia" data-dia="${d.k}" aria-pressed="${E.tele.dia?.k === d.k}"><small>${esc(d.sem)}</small><b>${d.dia}</b></button>`).join("")}</div></div>
     <div class="cartao"><h2>Escolha o horário</h2><div class="horas">${horas.map((h) => `<button class="chip" data-hora="${h}" aria-pressed="${E.tele.hora === h}" ${E.tele.dia ? "" : "disabled"}>${h}</button>`).join("")}</div>${E.tele.dia ? "" : '<p class="peq muted">Escolha um dia primeiro.</p>'}</div>
     ${aviso("Protótipo: os horários são ilustrativos e nenhuma consulta é marcada de verdade.")}
     <div class="rodape-fixo"><button class="btn btn-pri" data-acao="confirmar-tele" ${E.tele.dia && E.tele.hora ? "" : "disabled"}>Confirmar</button></div>
     <script type="application/json" id="dias">${JSON.stringify(dias)}<\/script></section>` };
 };
+
+T.urgencia = () => ({ titulo: "Atenção hoje", voltar: true, html: `<section class="tela artigo">
+  <div class="nivel urg"><div class="topo"><span class="ic">${ic("alerta")}</span><span class="eyebrow">Urgência odontológica</span></div><h1>Procure atendimento ainda hoje</h1>
+    <p>Dor forte, inchaço no rosto ou no pescoço, febre com dor de dente, trauma (dente quebrado ou arrancado) ou sangramento que não para precisam de avaliação no mesmo dia.</p></div>
+  <div class="cartao"><h2>Onde ir</h2><ol class="trilha">
+    <li class="agora"><span class="n">1</span><span class="txt"><strong>UBS mais próxima</strong><span class="peq muted">Peça o acolhimento de urgência no horário de funcionamento.</span></span></li>
+    <li class="agora"><span class="n">2</span><span class="txt"><strong>Pronto-socorro</strong><span class="peq muted">À noite, nos fins de semana ou se a UBS estiver fechada.</span></span></li></ol></div>
+  <div class="cartao" style="text-align:center"><span class="eyebrow">Dificuldade para respirar ou engolir</span><span class="numero-grande">192</span><p>Ligue para o SAMU.</p></div>
+  <div class="cartao"><h2>Dente arrancado por trauma</h2><p>Segure pela coroa, sem tocar na raiz. Se estiver sujo, lave rapidamente em água corrente. Leve o dente dentro de um copo com leite ou soro e procure atendimento imediatamente.</p></div>
+  ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}</section>` });
 
 T.caminho = () => ({ titulo: "Como funciona o SUS", voltar: true, html: `<section class="tela artigo">
   <h1>Os níveis de atendimento odontológico</h1>
@@ -593,7 +635,7 @@ T.assistente = () => {
       <div class="sugestoes">${sug.map((s) => `<button data-sugestao="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
     <div class="chat" id="chat">${E.chat.map((m) => `<div class="msg ${m.role === "user" ? "eu" : "ia"}">${esc(m.content)}</div>`).join("")}</div>
     <p id="ia-status" class="peq muted" hidden></p>
-    <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua pergunta</label><textarea id="pergunta" rows="1" placeholder="Escreva sua pergunta"></textarea>
+    <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua pergunta</label><textarea id="pergunta" rows="1" placeholder="Escreva sua pergunta"></textarea>${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a pergunta"}">${ic("mic")}</button>` : ""}
       <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form></section>` };
 };
 
@@ -611,8 +653,23 @@ T.sobre = () => ({ titulo: "Sobre", voltar: true, html: `<section class="tela">
   <p class="versao">Versão protótipo 2.0</p></section>` });
 
 /* ---------- Assistente (Claude) ---------- */
-let sample = null;
+let sample = null, tts = null, dit = null, falando = false, ouvindo = false;
 (async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; } })();
+(async () => { try { tts = window.claude ? await window.claude.use("tts") : null; } catch { tts = null; }
+  if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (rota().nome === "resultado") desenhar(); }); if (rota().nome === "resultado") desenhar(); } })();
+(async () => { try { dit = window.claude ? await window.claude.use("dictation") : null; } catch { dit = null; }
+  if (dit) {
+    dit.onPartial(({ text }) => { const c = $("#pergunta"); if (c) c.placeholder = text; });
+    dit.onFinal(({ text }) => { const c = $("#pergunta"); if (c) { c.value = (c.value ? c.value + " " : "") + text; c.placeholder = "Escreva sua pergunta"; } });
+    dit.onState(({ state }) => { ouvindo = state === "listening"; const b = document.querySelector('[data-acao="ditar"]'); if (b) b.setAttribute("aria-pressed", String(ouvindo)); });
+    if (rota().nome === "assistente") desenhar(); } })();
+function resumoTexto() {
+  const r = E.resp, N = NIVEIS[nivel(r)];
+  const lista = N.filtro ? filtrar(N.filtro).slice(0, 3) : [];
+  return [`Porta Certa — orientação odontológica no SUS`, ``, `${N.rot}: ${N.tit}`, N.txt, ``, `Caminho:`, ...N.trilha.map(([q, t], i) => `${i + 1}. ${q}: ${t}`), ``, `O que levar:`, ...N.levar.map((x) => `- ${x}`),
+    ...(lista.length ? [``, `Serviços indicados:`, ...lista.map((s) => `- ${s.nome} — ${s.endereco}, ${s.bairro}${s.telefone ? ` — ${s.telefone}` : ""}`)] : []),
+    ``, `Esta orientação não substitui a avaliação de um cirurgião-dentista.`].join("\n");
+}
 function regras() {
   const linha = (s) => `- ${s.nome} (${TIPO[s.tipo]}${s.tipo === "hospital" ? `, ${s.internacoes} tratamentos sob anestesia/ano` : ""}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}${s.obs && s.tipo !== "ceo" ? ". " + s.obs : ""}`;
   return `Você é o assistente do protótipo "Porta Certa", que orienta famílias e cuidadores de pessoas com deficiência a encontrar atendimento odontológico no SUS, no município de São Paulo.
@@ -656,7 +713,7 @@ async function perguntar(texto) {
 }
 
 /* ---------- Roteamento ---------- */
-const PAI = { orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", sobre: "inicio", guia: "cuidados", servico: "servicos" };
+const PAI = { urgencia: "inicio", orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", sobre: "inicio", guia: "cuidados", servico: "servicos" };
 let anterior = null, direcao = "entra";
 function rota() {
   const h = location.hash.slice(1) || "inicio";
@@ -671,8 +728,8 @@ function desenhar() {
 function pintar(v, r = {}) {
   document.body.classList.toggle("sem-abas", !!v.semAbas);
   $("#titulo").innerHTML = v.titulo || "";
-  $("#btn-voltar").hidden = !v.voltar;
-  $("#btn-sobre").hidden = !!v.semAbas || r.nome === "sobre";
+  $("#btn-voltar").style.visibility = v.voltar ? "visible" : "hidden";
+  $("#btn-sobre").style.visibility = v.semAbas || r.nome === "sobre" ? "hidden" : "visible";
   $("#conteudo").innerHTML = v.html;
   const tela = $("#conteudo .tela, #conteudo .onb");
   if (tela && anterior !== location.hash) tela.classList.add(direcao);
@@ -717,8 +774,30 @@ document.addEventListener("click", async (ev) => {
     case "entrar-sala": E.tele.sala = true; desenhar(); window.scrollTo(0, 0); break;
     case "sair-sala": E.tele.sala = false; desenhar(); break;
     case "cancelar-tele": E.tele = { dia: null, hora: null, ok: false }; desenhar(); break;
+    case "ouvir": {
+      if (!tts) break;
+      if (falando) { tts.stop(); break; }
+      const N = NIVEIS[nivel(E.resp)];
+      tts.speak(`${N.tit}. ${N.txt} Seu caminho: ${N.trilha.map(([q, t]) => q + ", " + t).join(". ")}.`, { language: "pt-BR" }).catch(() => {});
+      break; }
+    case "copiar-resumo": {
+      const lbl = $("#lbl-copiar");
+      try { await navigator.clipboard.writeText(resumoTexto()); lbl.textContent = "Resumo copiado"; }
+      catch { lbl.textContent = "Não foi possível copiar"; }
+      break; }
+    case "ditar":
+      if (!dit) break;
+      if (ouvindo) { dit.stop().catch(() => {}); } else { dit.start().catch(() => {}); }
+      break;
     case "grande": E.grande = !E.grande; ARM.set("grande", E.grande); document.documentElement.classList.toggle("grande", E.grande); desenhar(); break;
   }
+});
+document.addEventListener("input", (ev) => {
+  if (ev.target.id !== "busca") return;
+  E.busca = ev.target.value;
+  const l = filtraBusca(filtrar(E.filtro));
+  $("#lista-svc").innerHTML = listaHtml(l);
+  $("#contagem").textContent = `${l.length} ${E.filtro === "hospital" ? "hospitais" : E.filtro === "ceo" ? "CEO" : "locais"}`;
 });
 document.addEventListener("change", (ev) => { if (ev.target.id === "regiao") { E.regiao = ev.target.value; ARM.set("regiao", E.regiao); desenhar(); } });
 document.addEventListener("submit", (ev) => { if (ev.target.id === "form-chat") { ev.preventDefault(); perguntar($("#pergunta").value); } });

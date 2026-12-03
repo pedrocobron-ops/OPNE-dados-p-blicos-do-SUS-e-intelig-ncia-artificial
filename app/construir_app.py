@@ -31,6 +31,23 @@ SIGLAS = {"CEO", "II", "III", "I", "LRPD", "AME", "HC", "FMUSP", "USP", "HM", "S
           "GRAACC", "ICESP", "INCOR", "IDPC", "UGA", "UNIFESP", "DR", "M"}
 
 
+# O CNES grava nomes em maiúsculas e sem acento; devolve a grafia correta para exibição.
+ACENTOS = {
+    "agua": "Água", "ambulatorio": "Ambulatório", "antonio": "Antônio", "bonifacio": "Bonifácio",
+    "brasilandia": "Brasilândia", "butanta": "Butantã", "cancer": "Câncer", "candido": "Cândido",
+    "capao": "Capão", "carrao": "Carrão", "cassia": "Cássia", "cesar": "César", "clinicas": "Clínicas",
+    "coracao": "Coração", "elisio": "Elísio", "eneas": "Enéas", "funcionarios": "Funcionários",
+    "gestao": "Gestão", "grajau": "Grajaú", "heliopolis": "Heliópolis", "heliopol": "Heliópolis",
+    "humaita": "Humaitá", "inga": "Ingá", "itauna": "Itaúna", "jaragua": "Jaraguá", "joao": "João",
+    "jose": "José", "katia": "Kátia", "mourao": "Mourão", "napoleao": "Napoleão", "ovidio": "Ovídio",
+    "paranagua": "Paranaguá", "pediatrica": "Pediátrica", "publicos": "Públicos", "sao": "São",
+    "tiete": "Tietê", "universitario": "Universitário", "serafico": "Seráfico", "santanna": "Sant'Anna",
+    "taipassp": "Taipas", "mun": "Municipal", "hosp": "Hospital", "ru": "Rua", "con": "Cônego",
+    "vl": "Vila", "jd": "Jardim", "sto": "Santo", "prc": "Praça", "est": "Estrada", "pca": "Praça",
+    "jaci": "Jacy", "prof": "Prof.", "edgard": "Edgar", "jacy": "Jacy", "assis": "Assis", "itapecerica": "Itapecerica",
+}
+
+
 def titulo(txt: str) -> str:
     palavras = []
     for i, p in enumerate(str(txt).split()):
@@ -39,8 +56,9 @@ def titulo(txt: str) -> str:
         elif i and p.lower() in MINUSCULAS:
             palavras.append(p.lower())
         else:
-            palavras.append(p.capitalize())
-    return re.sub(r"M' (\w)", r"M'\1", " ".join(palavras))
+            palavras.append(ACENTOS.get(p.lower(), p.capitalize()))
+    t = re.sub(r"M' (\w)", r"M'\1", " ".join(palavras))
+    return re.sub(r"\bdo O\b", "do Ó", t)
 
 
 def xy(lat: float, lon: float):
@@ -50,8 +68,21 @@ def xy(lat: float, lon: float):
 
 
 def telefone(t) -> str:
-    t = "" if pd.isna(t) else str(t).strip()
-    return re.sub(r"\s+", " ", t)
+    """Padroniza para (11) 2345-6789 / (11) 92345-6789; vários números separados por " · "."""
+    if pd.isna(t) or not str(t).strip():
+        return ""
+    saida = []
+    for parte in re.split(r"[/;]", str(t)):
+        d = re.sub(r"\D", "", parte)
+        if len(d) in (8, 9):
+            d = "11" + d
+        if len(d) == 10:
+            saida.append(f"({d[:2]}) {d[2:6]}-{d[6:]}")
+        elif len(d) == 11:
+            saida.append(f"({d[:2]}) {d[2:7]}-{d[7:]}")
+        elif d:
+            saida.append(parte.strip())
+    return " · ".join(saida)
 
 
 def contorno() -> tuple[str, float, float]:
@@ -104,7 +135,7 @@ def main() -> None:
         servicos.append({
             "id": "x-" + str(len(servicos)), "tipo": r.tipo, "nome": r.nome,
             "porte": "CEO" if r.tipo == "ceo" else None, "rcpd": False,
-            "endereco": r.endereco, "bairro": r.bairro, "telefone": r.telefone,
+            "endereco": r.endereco, "bairro": r.bairro, "telefone": telefone(r.telefone),
             "obs": r.observacao, "fonte": r.fonte,
             "lat": round(r.lat, 5), "lon": round(r.lon, 5), "x": x, "y": y,
         })
