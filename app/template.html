@@ -300,6 +300,12 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .svc-mini { display: flex; flex-direction: column; gap: 8px; }
 .svc-mini .linha-item { padding: 12px 14px; }
 .caso-pronto { border-radius: var(--r); padding: 18px; background: var(--brand-soft); display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--brand); }
+.aval .aval-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
+.aval-op { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--line-soft); border-radius: 14px; background: var(--surface); font-weight: 700; font-size: .9em; color: var(--text); transition: all .25s var(--spring); }
+.aval-op svg { width: 28px; height: 28px; }
+.aval-op:active { transform: scale(.95); }
+.aval-op[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+.aval .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .caso-pronto .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .falar-de-novo { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; width: 100%; border-radius: 999px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--brand-ink); font-weight: 700; font-size: 1.02em; box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 28%, transparent); transition: transform .25s var(--spring); }
 .falar-de-novo:active { transform: scale(.97); }
@@ -504,8 +510,8 @@ const NIVEIS = {
     txt: "Dor forte, inchaço no rosto ou sangramento que não para precisam de avaliação no mesmo dia. Procure a UBS mais próxima (acolhimento) ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192 (SAMU).",
     trilha: [["Hoje", "UBS (acolhimento) ou pronto-socorro"], ["Depois da urgência", "Avaliação na UBS"], ["Se precisar", "Encaminhamento ao CEO"]],
     levar: ["Documento com foto e Cartão SUS do paciente", "Lista dos remédios em uso", "Laudos ou relatórios médicos, se houver"], filtro: null },
-  n1: { ic: "casa", rot: "Atenção básica", tit: "Comece pela Unidade Básica de Saúde (UBS)",
-    txt: "A equipe de saúde bucal da UBS faz a consulta, a limpeza e o acompanhamento. Se for preciso um tratamento especializado, ela encaminha para o CEO.",
+  n1: { ic: "casa", rot: "Atenção básica", tit: "Comece pela UBS, o posto de saúde",
+    txt: "A UBS (Unidade Básica de Saúde) é o posto de saúde do seu bairro. A equipe de saúde bucal faz a consulta, a limpeza e o acompanhamento. Se for preciso um tratamento especializado, ela encaminha para o CEO.",
     trilha: [["Agora", "UBS: consulta e cuidados de rotina"], ["Se precisar", "Encaminhamento ao CEO"], ["Casos complexos", "Tratamento em hospital"]],
     levar: ["Documento com foto e Cartão SUS do paciente", "Comprovante de endereço", "Laudos ou relatórios sobre a condição do paciente"], filtro: "ceo" },
   n2: { ic: "dente", rot: "Atenção especializada", tit: "O caso indica um Centro de Especialidades Odontológicas (CEO)",
@@ -542,7 +548,7 @@ const GUIAS = [
 const FAQ = [
   ["O Porta Certa marca consulta?", "Não. Ele orienta sobre qual serviço procurar e como pedir o encaminhamento no SUS. A marcação é feita pela UBS ou pela regulação."],
   ["Posso ir direto ao CEO ou ao hospital?", "Não. O CEO recebe por encaminhamento da UBS, e o hospital, por encaminhamento do CEO, via regulação do SUS."],
-  ["A orientação substitui o dentista?", "Não. É uma orientação de caminho. Quem avalia e decide o tratamento é sempre o cirurgião-dentista."],
+  ["A orientação substitui o dentista?", "Não. É uma orientação de caminho. Quem avalia e decide o tratamento é sempre o dentista."],
   ["De onde vêm os endereços e telefones?", "Do Cadastro Nacional de Estabelecimentos de Saúde (CNES), da Prefeitura de São Paulo e dos sites das instituições. Confirme por telefone antes de ir."],
   ["O app funciona fora da cidade de São Paulo?", "Por enquanto, só no município de São Paulo. Como as bases são nacionais, o modelo pode ser ampliado para outras cidades."],
 ];
@@ -590,31 +596,33 @@ const MARCA = (cls = "mk", fundo = true) => `<svg class="${cls}" viewBox="0 0 48
 const NOME = `<span class="wm">Porta <b>Certa</b></span>`;
 const LOCKUP = (cls = "") => `<span class="lockup ${cls}">${MARCA()}${NOME}</span>`;
 const ILU = [
-  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><circle cx="140" cy="130" r="118" fill="var(--brand-soft)"/>
+  /* Mesma linguagem do símbolo: só ângulos retos, sem cantos arredondados nos objetos.
+     O fundo é um bloco com o mesmo arredondamento do ícone (25%), como o quadrado do app. */
+  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><rect x="22" y="12" width="236" height="236" rx="59" fill="var(--brand-soft)"/>
+    <path d="M40 190H240" stroke="var(--brand)" stroke-width="4" opacity=".35"/>
     <g class="flutua"><svg x="76" y="34" width="128" height="160" viewBox="9 7 32 40" overflow="visible"><path class="mk-luz" d="M13 9H31V37H13Z" fill="#F7C873"/><path class="mk-chao" d="M13 37H31L37 45H16Z" fill="#F0AA4B"/><g class="mk-folha"><path d="M13 9H31V37H13Z" fill="#FFFFFF" stroke="#D5E2E0" stroke-width=".3"/><rect x="26.8" y="21.4" width="1.6" height="3.2" fill="#C97A12"/></g></svg></g>
-    <path d="M40 214c40-10 160-10 200 0" stroke="var(--brand)" stroke-width="4" stroke-linecap="round" fill="none" opacity=".35"/>
-    <g class="surge d2"><circle cx="58" cy="172" r="14" fill="var(--accent)"/><rect x="46" y="188" width="24" height="30" rx="10" fill="var(--accent)"/></g>
-    <g class="surge d3"><circle cx="222" cy="178" r="10" fill="var(--fac)"/><rect x="213" y="190" width="18" height="24" rx="8" fill="var(--fac)"/></g></svg>`,
-  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><circle cx="140" cy="130" r="118" fill="var(--brand-soft)"/>
-    <g class="flutua"><rect x="74" y="36" width="132" height="182" rx="16" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
-    <rect x="112" y="26" width="56" height="20" rx="8" fill="var(--brand)"/>
-    <rect x="92" y="72" width="22" height="22" rx="6" fill="var(--brand-soft)"/><path class="traco" d="M96 83l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="124" y="78" width="62" height="10" rx="5" fill="var(--surface-2)"/>
-    <rect x="92" y="114" width="22" height="22" rx="6" fill="var(--brand-soft)"/><path class="traco" d="M96 125l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="124" y="120" width="50" height="10" rx="5" fill="var(--surface-2)"/>
-    <rect x="92" y="156" width="22" height="22" rx="6" fill="var(--brand-soft)"/><path class="traco" d="M96 167l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="124" y="162" width="58" height="10" rx="5" fill="var(--surface-2)"/></g>
-    <g class="surge d3"><circle cx="216" cy="196" r="24" fill="var(--accent)"/><path d="M206 196l7 7 13-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
-  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><circle cx="140" cy="130" r="118" fill="var(--brand-soft)"/>
-    <g class="flutua"><rect x="88" y="28" width="104" height="200" rx="22" fill="#12302E"/><rect x="96" y="40" width="88" height="176" rx="14" fill="#0B5D5E"/>
-    <circle cx="140" cy="108" r="28" fill="#1E8A83"/><circle cx="140" cy="100" r="11" fill="#F7C873"/><path d="M120 128a20 20 0 0 1 40 0" fill="#F7C873"/>
-    <rect x="106" y="150" width="68" height="8" rx="4" fill="rgba(255,255,255,.35)"/><rect x="118" y="164" width="44" height="8" rx="4" fill="rgba(255,255,255,.25)"/>
-    <circle cx="124" cy="196" r="10" fill="#E05A4F"/><circle cx="156" cy="196" r="10" fill="#2EAA6E"/></g>
-    <g class="surge d2"><rect x="186" y="60" width="64" height="40" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><circle cx="204" cy="80" r="4" fill="var(--brand)" class="pulsa"/><circle cx="218" cy="80" r="4" fill="var(--brand)"/><circle cx="232" cy="80" r="4" fill="var(--brand)"/></g></svg>`,
+    <g class="surge d2" fill="var(--accent)"><rect x="50" y="126" width="16" height="16"/><path d="M44 148H72V190H44Z"/></g>
+    <g class="surge d3" fill="var(--fac)"><rect x="214" y="148" width="12" height="12"/><path d="M209 164H231V190H209Z"/></g></svg>`,
+  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><rect x="22" y="12" width="236" height="236" rx="59" fill="var(--brand-soft)"/>
+    <g class="flutua"><rect x="74" y="36" width="132" height="182" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
+    <rect x="112" y="26" width="56" height="20" fill="var(--brand)"/>
+    <rect x="92" y="72" width="22" height="22" fill="var(--brand-soft)"/><path class="traco" d="M96 83l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><rect x="124" y="78" width="62" height="10" fill="var(--surface-2)"/>
+    <rect x="92" y="114" width="22" height="22" fill="var(--brand-soft)"/><path class="traco" d="M96 125l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><rect x="124" y="120" width="50" height="10" fill="var(--surface-2)"/>
+    <rect x="92" y="156" width="22" height="22" fill="var(--brand-soft)"/><path class="traco" d="M96 167l5 5 9-10" stroke="var(--brand)" stroke-width="4" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><rect x="124" y="162" width="58" height="10" fill="var(--surface-2)"/></g>
+    <g class="surge d3"><rect x="192" y="172" width="48" height="48" rx="12" fill="var(--accent)"/><path d="M205 196l7 7 15-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="square" stroke-linejoin="miter"/></g></svg>`,
+  `<svg class="ilu" viewBox="0 0 280 260" aria-hidden="true"><rect x="22" y="12" width="236" height="236" rx="59" fill="var(--brand-soft)"/>
+    <g class="flutua"><rect x="88" y="28" width="104" height="200" fill="#12302E"/><rect x="96" y="40" width="88" height="176" fill="#0B5D5E"/>
+    <rect x="112" y="76" width="56" height="60" fill="#1E8A83"/><rect x="130" y="86" width="20" height="20" fill="#F7C873"/><path d="M118 136V118H162V136Z" fill="#F7C873"/>
+    <rect x="106" y="150" width="68" height="8" fill="rgba(255,255,255,.35)"/><rect x="118" y="164" width="44" height="8" fill="rgba(255,255,255,.25)"/>
+    <rect x="114" y="186" width="20" height="20" fill="#E05A4F"/><rect x="146" y="186" width="20" height="20" fill="#2EAA6E"/></g>
+    <g class="surge d2"><path d="M186 60H250V100H206L196 110V100H186Z" fill="var(--surface)" stroke="var(--line)" stroke-width="2" stroke-linejoin="miter"/><rect x="201" y="77" width="6" height="6" fill="var(--brand)" class="pulsa"/><rect x="215" y="77" width="6" height="6" fill="var(--brand)"/><rect x="229" y="77" width="6" height="6" fill="var(--brand)"/></g></svg>`,
 ];
 
 /* ---------- Estado ---------- */
 const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
 const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
-  chat: [], casoChat: {}, ags: ARM.get("agendamentos", []), perfil: ARM.get("perfil", {}), demo: false, demoPasso: 0, vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { passo: 0, dia: null, hora: null, sala: null }, onb: 0, grande: ARM.get("grande", false), contraste: ARM.get("contraste", false), devagar: ARM.get("devagar", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
+  chat: [], casoChat: {}, ags: ARM.get("agendamentos", []), perfil: ARM.get("perfil", {}), demo: false, demoPasso: 0, vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { passo: 0, dia: null, hora: null, sala: null }, onb: 0, grande: ARM.get("grande", false), contraste: ARM.get("contraste", false), devagar: ARM.get("devagar", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []), avals: ARM.get("avaliacoes", []) };
 if (E.grande) document.documentElement.classList.add("grande");
 if (E.contraste) document.documentElement.classList.add("contraste");
 const VOZ = () => ({ voice: "rounded", language: "pt-BR", rate: E.devagar ? 0.8 : 0.95 });
@@ -719,10 +727,33 @@ T.revisao = () => {
   return { aba: "orientacao", titulo: "Revisar respostas", voltar: true, html: `<section class="tela">
     <div class="secao"><h1>Confira as respostas</h1><p class="muted peq">Toque em uma resposta para alterar.</p></div>
     <div class="cartao resumo"><dl>${PERGUNTAS.map((q, i) => `<div><dt>${ROTULOS[q.id]}</dt><dd><button class="mini-btn" data-editar="${i}">${esc(val(q)?.t || "—")}</button></dd></div>`).join("")}</dl></div>
-    ${aviso("Esta orientação não é um diagnóstico. Quem decide o tratamento é sempre o cirurgião-dentista.")}
+    ${aviso("Esta orientação não é um diagnóstico. Quem decide o tratamento é sempre o dentista.")}
     <div class="rodape-fixo"><button class="btn btn-pri" data-acao="ver-resultado">Ver orientação</button></div></section>` };
 };
 
+
+/* ---------- Avaliação da orientação ("Esta orientação ajudou?") ---------- */
+const NOTAS = [["sim", "Sim", "feliz"], ["parcial", "Mais ou menos", "neutro"], ["nao", "Não", "triste"]];
+const FALTOU = ["Não entendi o caminho", "O serviço fica longe", "Faltou informação sobre o caso", "Quero falar com alguém"];
+const chaveAval = () => JSON.stringify(PERGUNTAS.map((q) => E.resp[q.id]));
+const avalAtual = () => E.avals.find((a) => a.chave === chaveAval());
+function salvaAval(mud) {
+  let a = avalAtual();
+  if (!a) { a = { chave: chaveAval(), nivel: nivel(E.resp), nota: null, faltou: [], quando: new Date().toISOString() }; E.avals.push(a); }
+  Object.assign(a, mud, { quando: new Date().toISOString() }); ARM.set("avaliacoes", E.avals); return a;
+}
+const ROSTO = { feliz: '<path d="M8 14h8"/><path d="M8 14l1 2h6l1-2"/>', neutro: '<path d="M8 15h8"/>', triste: '<path d="M8 16l1-2h6l1 2"/>' };
+const rosto = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9v1M15 9v1"/>${ROSTO[k]}</svg>`;
+function avalHTML() {
+  const a = avalAtual() || {}, nota = a.nota;
+  return `<div class="cartao aval" id="aval"><h2 id="aval-t">Esta orientação ajudou?</h2>
+    <div class="aval-ops" role="group" aria-labelledby="aval-t">${NOTAS.map(([v, t, k]) => `<button class="aval-op" data-aval="${v}" aria-pressed="${nota === v}">${rosto(k)}<span>${t}</span></button>`).join("")}</div>
+    ${nota && nota !== "sim" ? `<p id="faltou-t" class="peq"><strong>O que faltou?</strong> Pode marcar mais de um.</p>
+      <div class="chips" role="group" aria-labelledby="faltou-t">${FALTOU.map((f) => `<button class="chip" data-faltou="${esc(f)}" aria-pressed="${(a.faltou || []).includes(f)}">${esc(f)}</button>`).join("")}</div>
+      ${(a.faltou || []).includes("Quero falar com alguém") && nivel(E.resp) !== "urg" ? `<a class="btn btn-sec btn-bloco" href="#teleconsulta">Agendar teleorientação</a>` : ""}` : ""}
+    ${nota ? `<p class="peq muted" role="status">Obrigado! Sua resposta fica guardada só neste aparelho e ajuda a melhorar a orientação.</p>` : ""}</div>`;
+}
+function repintaAval() { const el = $("#aval"); if (el) { const foco = document.activeElement?.dataset; el.outerHTML = avalHTML(); const sel = foco?.aval ? `[data-aval="${foco.aval}"]` : foco?.faltou ? `[data-faltou="${CSS.escape(foco.faltou)}"]` : null; if (sel) $(sel)?.focus(); } }
 T.resultado = () => {
   const r = E.resp;
   if (!PERGUNTAS.every((q) => r[q.id])) return T.orientacao();
@@ -739,7 +770,8 @@ T.resultado = () => {
       <p>Uma teleorientação de 20 minutos revisa o caso e explica o que pedir no encaminhamento.</p><a class="btn btn-pri btn-bloco" href="#teleconsulta">Agendar teleorientação</a></div>` : `<a class="btn btn-pri btn-bloco" href="#urgencia">Ver o que fazer agora</a>`}
     ${lista.length ? `<div class="secao"><div class="secao-cab"><h2>${n === "n3" ? "Hospitais de referência" : "CEO mais próximos"}</h2><a class="link" href="#servicos" data-filtro-ir="${N.filtro}">Ver todos</a></div>
       <p class="peq muted">${n === "n3" ? "Os que mais realizaram esse tratamento no último ano. O acesso é pelo CEO, via regulação." : `Distância até o centro da ${esc(REGIOES[r.regiao].nome)}.`}</p>${lista.map(cardServico).join("")}</div>` : ""}
-    <a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Fazer nova orientação</a></section>` };
+    ${avalHTML()}
+    <a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Refazer a orientação</a></section>` };
 };
 
 T.servicos = () => {
@@ -800,7 +832,7 @@ T.teleconsulta = () => {
   if (!casoFeito()) return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
     <div class="secao"><span class="eyebrow">Teleorientação</span><h1>Primeiro, conte o caso</h1>
       <p class="muted">A teleorientação é uma conversa de 20 minutos com um dentista. Para ele se preparar, e para saber se ela é mesmo o melhor caminho, precisamos entender o caso antes de agendar.</p></div>
-    <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">${ic("doc")}Responder 5 perguntas (2 min)</a>
+    <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">${ic("doc")}Começar orientação (2 min)</a>
     <a class="btn btn-sec btn-bloco" href="#assistente">${ic("mic")}Contar ao assistente, falando</a>
     ${meus}</section>` };
   const n = nivel(E.resp);
@@ -828,7 +860,7 @@ T.teleconsulta = () => {
       <div class="campo"><label for="f-relacao">Você é</label><select id="f-relacao">${["Mãe ou pai", "Outro familiar", "Cuidador(a)", "O próprio paciente"].map((o) => `<option ${pf.relacao === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
       ${campo("paciente", "Nome do paciente", "text", "Se for você, repita o seu nome.")}
       ${campo("sus", "Cartão SUS do paciente (opcional)", "text", "Ajuda no encaminhamento. Pode informar depois.", 'inputmode="numeric"')}
-      <label class="consent"><input type="checkbox" id="f-consent" ${pf.consent ? "checked" : ""}><span>Autorizo o uso destes dados e das respostas da orientação para a teleorientação, conforme a <a href="#privacidade">política de privacidade</a>.</span></label>
+      <label class="consent"><input type="checkbox" id="f-consent" ${pf.consent ? "checked" : ""}><span>Autorizo o uso destes dados e das respostas da orientação para a teleorientação, conforme a <a href="#privacidade">política de privacidade</a> e os <a href="#termos">termos de uso</a>.</span></label>
       <span class="erro peq" id="erro-consent" role="alert" style="color:var(--danger);font-weight:700" hidden></span>
     </form>
     ${aviso("Protótipo: os dados ficam só neste aparelho. Nenhuma informação é enviada.")}
@@ -858,7 +890,7 @@ T.teleconsulta = () => {
 
 T.agendamentos = () => {
   if (E.tele.sala) { const a = E.ags.find((x) => x.id === E.tele.sala) || {}; return { titulo: "Sala de espera", voltar: true, html: `<section class="tela">
-    <div class="sala"><div class="pulso">${ic("video")}</div><h2>Olá, ${esc((a.responsavel || "").split(" ")[0])}</h2><p style="opacity:.85">O cirurgião-dentista vai entrar na chamada em instantes. Ele já recebeu o caso de ${esc(a.paciente || "")}. Se possível, mantenha o paciente por perto.</p></div>
+    <div class="sala"><div class="pulso">${ic("video")}</div><h2>Olá, ${esc((a.responsavel || "").split(" ")[0])}</h2><p style="opacity:.85">O dentista vai entrar na teleorientação em instantes e já recebeu o caso de ${esc(a.paciente || "")}. Se possível, mantenha o paciente por perto.</p></div>
     ${aviso("Simulação: no protótipo não há chamada de vídeo real.")}
     <button class="btn btn-borda btn-bloco" data-acao="sair-sala">Sair da sala</button></section>` }; }
   const prox = proximos(), outros = E.ags.filter((a) => !prox.includes(a)).slice(-5).reverse();
@@ -894,7 +926,7 @@ T.caminho = () => ({ titulo: "Como funciona", voltar: true, html: `<section clas
     <li class="agora"><span class="n">2</span><span class="txt"><strong>Centro de Especialidades Odontológicas (CEO)</strong><span class="peq muted">Canal, extrações, gengiva, prótese e atendimento a pacientes com necessidades especiais. São 31 na cidade. Acesso por encaminhamento da UBS.</span></span></li>
     <li class="agora"><span class="n">3</span><span class="txt"><strong>Hospital</strong><span class="peq muted">Tratamento sob anestesia geral, para quem não pode ser atendido acordado na cadeira. Acesso por encaminhamento do CEO, via regulação.</span></span></li></ol></div>
   <div class="cartao"><h2>Rede de Cuidados à Pessoa com Deficiência</h2><p>É a rede do SUS que organiza o atendimento às pessoas com deficiência. Na cidade de São Paulo, os 31 CEO atendem pacientes com necessidades especiais.</p></div>
-  <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">Descobrir o nível do meu caso</a></section>` });
+  <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">Começar orientação</a></section>` });
 
 T.cuidados = () => ({ titulo: "Cuidados em casa", voltar: true, html: `<section class="tela">
   <div class="secao"><span class="eyebrow">Guias</span><h1>Cuidados em casa</h1><p class="muted">Orientações práticas para o dia a dia.</p></div>
@@ -951,6 +983,7 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
     <a class="linha-item" href="#meusdados"><span class="ic">${ic("pessoa")}</span><span class="txt"><strong>Meus dados</strong><span class="peq muted">Ver ou apagar</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#ajuda"><span class="ic">${ic("ajuda")}</span><span class="txt"><strong>Perguntas frequentes</strong><span class="peq muted">Dúvidas sobre o app e o SUS</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#privacidade"><span class="ic">${ic("escudo")}</span><span class="txt"><strong>Privacidade</strong><span class="peq muted">Como tratamos as suas informações</span></span><span class="seta">${ic("seta")}</span></a>
+    <a class="linha-item" href="#termos"><span class="ic">${ic("doc")}</span><span class="txt"><strong>Termos de uso</strong><span class="peq muted">O que o app faz e o que não faz</span></span><span class="seta">${ic("seta")}</span></a>
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
     <button class="linha-item" data-acao="rever-onb"><span class="ic">${ic("play")}</span><span class="txt"><strong>Ver apresentação inicial</strong></span><span class="seta">${ic("seta")}</span></button></div>
   <div class="cartao"><span class="eyebrow">Sobre o projeto</span><p>Protótipo do projeto apresentado na XXVI JoCAPE (FOUSP, 2026), pôster PP-06. As regras de orientação, a teleorientação e o assistente estão em validação clínica.</p></div>
@@ -967,6 +1000,20 @@ T.privacidade = () => ({ titulo: "Privacidade", voltar: "mais", html: `<section 
     <li>${ic("check")}<span>Neste protótipo, tudo fica só neste aparelho. Na versão real, os dados irão para um servidor seguro, conforme a LGPD.</span></li>
     <li>${ic("check")}<span>Ao usar o Assistente, a pergunta é enviada a um serviço de inteligência artificial para gerar a resposta. Não escreva dados pessoais.</span></li>
     <li>${ic("check")}<span>A avaliação com famílias só acontecerá após aprovação de Comitê de Ética em Pesquisa, conforme a Lei Geral de Proteção de Dados.</span></li></ul></div></section>` });
+T.termos = () => ({ titulo: "Termos de uso", voltar: "mais", html: `<section class="tela artigo">
+  <div class="secao"><span class="eyebrow">Termos de uso</span><h1>Combinados para usar o ${NOME}</h1><p class="muted">Versão do protótipo, dezembro de 2026. Leitura de 2 minutos.</p></div>
+  <div class="cartao"><h2>O que o app faz</h2><ul class="lista-check">
+    <li>${ic("check")}<span>Orienta famílias e cuidadores de pessoas com deficiência sobre qual serviço odontológico do SUS procurar: UBS (o posto de saúde), CEO ou hospital.</span></li>
+    <li>${ic("check")}<span>Mostra endereços e telefones de serviços públicos, com dados oficiais (veja Mais › Fontes dos dados).</span></li>
+    <li>${ic("check")}<span>Oferece uma teleorientação com dentista para confirmar o caminho, depois da orientação.</span></li></ul></div>
+  <div class="cartao"><h2>O que o app não faz</h2><ul class="lista-check">
+    <li>${ic("alerta")}<span>Não faz diagnóstico e não substitui a consulta. Quem avalia e decide o tratamento é sempre o dentista.</span></li>
+    <li>${ic("alerta")}<span>Não marca consulta no SUS. O acesso ao CEO e ao hospital continua sendo por encaminhamento, pela UBS e pela regulação.</span></li>
+    <li>${ic("alerta")}<span>Não serve para emergências. Em caso de dor forte, inchaço, sangramento ou febre, procure um pronto-socorro ou ligue 192 (SAMU).</span></li></ul></div>
+  <div class="cartao"><h2>Sobre o assistente</h2><p>O assistente usa inteligência artificial. Ele pode errar: confira as informações importantes com a UBS ou na teleorientação. Não escreva nome, documento ou endereço na conversa.</p></div>
+  <div class="cartao"><h2>Seus dados</h2><p>Só pedimos dados pessoais para agendar a teleorientação, com a sua autorização. Você pode ver e apagar tudo em Mais › Meus dados. Detalhes na <a href="#privacidade">política de privacidade</a>.</p></div>
+  <div class="cartao"><h2>Protótipo acadêmico</h2><p>Este app é um protótipo de pesquisa da Faculdade de Odontologia da USP (FOUSP), apresentado na XXVI JoCAPE. As regras de orientação estão em validação clínica. Neste protótipo, a teleorientação e os lembretes são simulados: nenhum dentista recebe os agendamentos ainda.</p></div>
+  <div class="cartao"><h2>Uso gratuito</h2><p>O app é gratuito e não tem anúncios. Ao usar, você concorda com estes termos. Se eles mudarem, avisaremos no próprio app.</p></div></section>` });
 T.fontes = () => ({ titulo: "Fontes dos dados", voltar: "mais", html: `<section class="tela artigo">
   <div class="secao"><span class="eyebrow">Transparência</span><h1>De onde vêm os dados</h1></div>
   <div class="lista-menu">${[["base", "CNES", "Competência set/2026: CEO e hospitais, com endereço e telefone."], ["hospital", "SIH/SUS", "Set/2025 a ago/2026: tratamentos sob anestesia geral por hospital."], ["doc", "Prefeitura de São Paulo", "Out/2026: lista oficial dos 31 CEO."], ["escola", "FOUSP, UNIP e AACD", "Nov/2026: sites das instituições com atendimento a pessoas com deficiência."]]
@@ -1168,7 +1215,7 @@ $("#painel").addEventListener("touchstart", (e) => { toqueY = e.touches[0].clien
 $("#painel").addEventListener("touchend", (e) => { if (toqueY != null && e.changedTouches[0].clientY - toqueY > 50) fecharPainel(); toqueY = null; });
 
 /* ---------- Roteamento ---------- */
-const PAI = { agendamentos: "inicio", meusdados: "mais", urgencia: "inicio", orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", mais: "inicio", ajuda: "mais", privacidade: "mais", fontes: "mais", guia: "cuidados", servico: "servicos" };
+const PAI = { agendamentos: "inicio", meusdados: "mais", urgencia: "inicio", orientacao: "inicio", resultado: "inicio", teleconsulta: "inicio", caminho: "inicio", cuidados: "inicio", mais: "inicio", ajuda: "mais", privacidade: "mais", termos: "mais", fontes: "mais", guia: "cuidados", servico: "servicos" };
 let anterior = null, direcao = "entra";
 function rota() {
   const h = location.hash.slice(1) || "inicio";
@@ -1230,7 +1277,7 @@ document.addEventListener("pointerdown", (ev) => {
   b.append(o); setTimeout(() => o.remove(), 650);
 });
 document.addEventListener("click", async (ev) => {
-  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg],[data-sala],[data-cancelar]");
+  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg],[data-sala],[data-cancelar],[data-aval],[data-faltou]");
   if (!el) return;
   const d = el.dataset;
   if (d.pin) { if (rota().nome === "servicos") abrirPainel(d.pin); else ir("servico-" + d.pin); return; }
@@ -1243,6 +1290,8 @@ document.addEventListener("click", async (ev) => {
     return; }
   if (d.editar != null) { E.passo = +d.editar; E.revisao = false; direcao = "volta"; desenhar(); return; }
   if (d.filtroIr) { E.filtro = d.filtroIr; return; }
+  if (d.aval) { vibra(); const a = salvaAval({ nota: d.aval, faltou: d.aval === "sim" ? [] : (avalAtual()?.faltou || []) }); repintaAval(); if (a.nota === "sim") toast("Obrigado pela resposta!"); return; }
+  if (d.faltou) { vibra(); const f = new Set(avalAtual()?.faltou || []); f.has(d.faltou) ? f.delete(d.faltou) : f.add(d.faltou); salvaAval({ faltou: [...f] }); repintaAval(); return; }
   if (d.filtro) { E.filtro = d.filtro; desenhar(true); return; }
   if (d.vista) { E.vista = d.vista; desenhar(true); return; }
   if (d.dia) { E.tele.dia = E._dias.find((x) => x.k === d.dia); vibra(); desenhar(true); return; }
@@ -1279,7 +1328,7 @@ document.addEventListener("click", async (ev) => {
       E.ags.push(a); ARM.set("agendamentos", E.ags); E.tele = { passo: 0, dia: null, hora: null, sala: null }; vibra();
       toast("Agendado! O lembrete chega no seu WhatsApp."); ir("agendamentos"); break; }
     case "sair-sala": E.tele.sala = null; direcao = "volta"; desenhar(); break;
-    case "apagar-dados": if (confirm("Apagar seus dados e todos os agendamentos deste aparelho?")) { E.perfil = {}; E.ags = []; ARM.set("perfil", {}); ARM.set("agendamentos", []); toast("Dados apagados"); desenhar(true); } break;
+    case "apagar-dados": if (confirm("Apagar seus dados e todos os agendamentos deste aparelho?")) { E.perfil = {}; E.ags = []; E.avals = []; ARM.set("perfil", {}); ARM.set("agendamentos", []); ARM.set("avaliacoes", []); toast("Dados apagados"); desenhar(true); } break;
     case "fechar-painel": fecharPainel(); break;
     case "ouvir": {
       if (!tts) break;

@@ -51,3 +51,22 @@ Em `assets/marca/`:
 - `porta-certa-horizontal-negativo.svg` / `.png`: assinatura para fundo escuro.
 
 As propostas que não foram escolhidas estão em `docs/marca/`, como registro.
+
+## Ilustrações
+
+Seguem a mesma linguagem do símbolo: só ângulos retos, sem cantos arredondados nos objetos (prancheta, celular, pessoas, balão de conversa). Pontas de traço retas (`square`) e cantos vivos (`miter`). O único arredondamento é o bloco de fundo, com 25% de raio, igual ao quadrado do ícone do app.
+
+## Vocabulário
+
+Palavras usadas sempre do mesmo jeito em todo o app:
+
+| Use | Evite | Observação |
+| --- | --- | --- |
+| teleorientação | teleconsulta, chamada, consulta online | É orientação de caminho, não consulta clínica. |
+| dentista | cirurgião-dentista, profissional | Palavra simples para as famílias. |
+| pessoa com deficiência | deficiente, portador de deficiência | Termo da Lei Brasileira de Inclusão. |
+| pacientes com necessidades especiais | — | Só ao falar da especialidade atendida nos CEO. |
+| UBS, o posto de saúde | só "UBS" na primeira vez | Explicar a sigla na primeira vez em cada tela. |
+| CEO (Centro de Especialidades Odontológicas) | centro especializado | Sigla explicada na primeira vez. |
+| orientação | triagem, avaliação | O app orienta; quem avalia é o dentista. |
+| Começar orientação / Refazer a orientação | Responder perguntas, Descobrir o nível | Os dois únicos rótulos de botão para o questionário. |
