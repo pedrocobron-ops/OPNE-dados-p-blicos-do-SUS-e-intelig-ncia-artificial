@@ -242,6 +242,67 @@ nav.abas a[aria-current="page"]::before { content: ""; position: absolute; top: 
 body.sem-abas nav.abas { display: none; }
 body.sem-abas main { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .versao { text-align: center; font-size: .78em; color: var(--muted); }
+/* ===== Camada de suavidade e movimento ===== */
+:root { --radius: 22px; --line-soft: rgba(11, 93, 94, .09); --brand-2: #1E8A83; --glow: rgba(240, 170, 75, .55);
+  --shadow: 0 1px 2px rgba(12, 52, 52, .04), 0 8px 24px rgba(12, 52, 52, .07);
+  --shadow-up: 0 2px 4px rgba(12, 52, 52, .05), 0 14px 32px rgba(12, 52, 52, .12);
+  --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --line-soft: rgba(255,255,255,.06); --brand-2: #2C7F79; --shadow: 0 0 0 1px rgba(255,255,255,.04); --shadow-up: 0 0 0 1px rgba(255,255,255,.08); } }
+:root[data-theme="dark"] { --line-soft: rgba(255,255,255,.06); --brand-2: #2C7F79; --shadow: 0 0 0 1px rgba(255,255,255,.04); --shadow-up: 0 0 0 1px rgba(255,255,255,.08); }
+body { background: radial-gradient(120% 60% at 50% -10%, var(--brand-soft) 0%, transparent 60%) no-repeat, var(--bg); background-attachment: fixed; }
+.barra-topo { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom-color: var(--line-soft); }
+body::before { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(14px); }
+nav.abas { background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-top-color: var(--line-soft); }
+.cartao, .svc, .tile, .linha-item, .caso, .mapa, .opcao, .dia, .chip, .sugestoes button { border-color: var(--line-soft); }
+.cartao, .svc, .tile, .linha-item, .caso { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+a.svc:active, a.tile:active, .linha-item:active, .caso:active { transform: scale(.98); box-shadow: var(--shadow-up); }
+@media (hover: hover) { a.svc:hover, a.tile:hover, .linha-item:hover, .caso:hover { transform: translateY(-2px); box-shadow: var(--shadow-up); } }
+.btn { border-radius: 999px; transition: transform .25s var(--spring), background-color .25s, box-shadow .25s; }
+.btn:active:not(:disabled) { transform: scale(.96); }
+.btn-pri { background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 28%, transparent); }
+.heroi { background: linear-gradient(140deg, var(--brand) 0%, var(--brand-2) 100%); border-radius: 28px; isolation: isolate; box-shadow: 0 14px 34px color-mix(in srgb, var(--brand) 30%, transparent); }
+.heroi::before, .heroi::after { content: ""; position: absolute; border-radius: 50%; z-index: -1; background: rgba(255,255,255,.08); }
+.heroi::before { width: 220px; height: 220px; right: -70px; top: -90px; }
+.heroi::after { width: 140px; height: 140px; left: -50px; bottom: -70px; }
+.urgente { border-radius: var(--radius); }
+.segmentos { border-radius: 999px; } .segmentos button { border-radius: 999px; transition: background-color .3s var(--ease), color .3s, box-shadow .3s; }
+.chip { transition: transform .25s var(--spring), background-color .2s, border-color .2s; } .chip:active { transform: scale(.94); }
+.opcao { border-width: 1.5px; transition: transform .3s var(--spring), border-color .2s, background-color .2s, box-shadow .3s; box-shadow: var(--shadow); }
+.opcao:active { transform: scale(.98); }
+.opcao[aria-checked="true"] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent); }
+.opcao .marca-op { transition: background-color .2s, border-color .2s, transform .35s var(--spring); }
+.opcao[aria-checked="true"] .marca-op { transform: scale(1.12); }
+.passos .barra span { transition: width .6s var(--ease); background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+.nivel { border-radius: 26px; }
+nav.abas a { transition: color .25s; }
+nav.abas a svg { padding: 3px 14px; width: 52px; height: 30px; border-radius: 999px; transition: background-color .35s var(--ease), transform .35s var(--spring); box-sizing: border-box; }
+nav.abas a[aria-current="page"] svg { background: var(--brand-soft); transform: translateY(-1px); }
+nav.abas a[aria-current="page"]::before { display: none; }
+.digitando { display: inline-flex; gap: 5px; padding: 4px 2px; }
+.digitando i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: block; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; z-index: 20;
+  background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: .9em; display: flex; gap: 8px; align-items: center;
+  box-shadow: var(--shadow-up); transition: transform .45s var(--spring), opacity .3s; pointer-events: none; width: max-content; max-width: calc(100% - 32px); }
+.toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .anima > * { animation: sobe .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+  @keyframes sobe { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  .tela.entra, .tela.volta { animation: none; }
+  .anima.volta > * { animation-name: desliza; } @keyframes desliza { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+  .heroi svg.porta .folha { transform-origin: 20px 70px; transform-box: view-box; animation: abre 1.4s .25s var(--ease) both; }
+  @keyframes abre { from { transform: perspective(300px) rotateY(0deg); } to { transform: perspective(300px) rotateY(-38deg); } }
+  .heroi svg.porta .luz { animation: luz 2.8s 1s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+  @keyframes luz { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .nivel .ic { animation: pop .7s .15s var(--spring) both; } @keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .trilha li { animation: sobe .55s var(--ease) both; animation-delay: calc(.25s + var(--j, 0) * 110ms); }
+  .mapa svg .pino { animation: cai .55s var(--spring) both; animation-delay: calc(var(--k, 0) * 14ms); transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes cai { from { opacity: 0; transform: translateY(-14px) scale(.6); } to { opacity: 1; transform: none; } }
+  .digitando i { animation: pula 1.2s infinite ease-in-out; } .digitando i:nth-child(2) { animation-delay: .15s; } .digitando i:nth-child(3) { animation-delay: .3s; }
+  @keyframes pula { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-5px); opacity: 1; } }
+  .msg { animation: bolha .4s var(--spring) both; } @keyframes bolha { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+  .onb .arte svg { animation: flutua 4s ease-in-out infinite; } @keyframes flutua { 50% { transform: translateY(-8px); } }
+}
 </style>
 
 <header class="barra-topo"><div class="in">
@@ -392,7 +453,7 @@ const IC = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
 };
 const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-const PORTA = `<svg class="porta" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 130V18a8 8 0 0 1 8-8h52a8 8 0 0 1 8 8v112z" fill="rgba(255,255,255,.14)"/><path d="M88 10l18 10v104l-18 6z" fill="#F0AA4B"/><path d="M20 130h86" stroke="rgba(255,255,255,.5)" stroke-width="3"/><circle cx="76" cy="74" r="4.5" fill="#fff"/><path d="M106 34l12-6M106 70h14M106 106l12 6" stroke="#F0AA4B" stroke-width="4" stroke-linecap="round"/></svg>`;
+const PORTA = `<svg class="porta" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 130V10h68v120z" fill="rgba(255,255,255,.10)"/><path class="luz" d="M22 12h64v118H22z" fill="#F7C873"/><g class="folha"><path d="M20 130V18a8 8 0 0 1 8-8h60v120z" fill="#FFFFFF" opacity=".96"/><path d="M30 24h48v44H30zM30 78h48v42H30z" fill="none" stroke="#0B5D5E" stroke-opacity=".18" stroke-width="3" rx="4"/><circle cx="76" cy="74" r="4.5" fill="#E9A23B"/></g><path d="M14 130h96" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/></svg>`;
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="26" rx="3" fill="var(--brand)"/><path d="M23 3l5 3v20l-5 3z" fill="var(--accent)"/><circle cx="19" cy="17" r="1.8" fill="var(--surface)"/></svg>`;
 
 /* ---------- Estado ---------- */
@@ -697,7 +758,7 @@ async function perguntar(texto) {
   E.chat.push({ role: "user", content: texto });
   desenhar();
   const bolha = document.createElement("div");
-  bolha.className = "msg ia"; bolha.textContent = "Pensando…";
+  bolha.className = "msg ia"; bolha.innerHTML = '<span class="digitando" aria-label="Pensando"><i></i><i></i><i></i></span>';
   $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
   try {
@@ -732,9 +793,26 @@ function pintar(v, r = {}) {
   $("#btn-sobre").style.visibility = v.semAbas || r.nome === "sobre" ? "hidden" : "visible";
   $("#conteudo").innerHTML = v.html;
   const tela = $("#conteudo .tela, #conteudo .onb");
-  if (tela && anterior !== location.hash) tela.classList.add(direcao);
-  anterior = location.hash;
+  const chave = location.hash + "|" + [E.passo, E.revisao, E.onb, E.visto, E.tele.ok, !!E.tele.sala, E.filtro, E.vista].join(",");
+  if (tela && anterior !== chave) {
+    tela.classList.add("anima", direcao);
+    [...tela.children].forEach((c, i) => c.style.setProperty("--i", Math.min(i, 10)));
+    tela.querySelectorAll(".trilha li").forEach((li, j) => li.style.setProperty("--j", j));
+    tela.querySelectorAll(".mapa svg [data-ir]").forEach((p, k) => { p.classList.add("pino"); p.style.setProperty("--k", k); });
+  }
+  anterior = chave;
   document.querySelectorAll("nav.abas a").forEach((a) => a.dataset.aba === v.aba ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+function avancar() {
+  if (E.passo < PERGUNTAS.length - 1) E.passo++; else E.revisao = true;
+  direcao = "entra"; desenhar(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function toast(msg) {
+  let t = $("#toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+  t.innerHTML = ic("check") + "<span>" + esc(msg) + "</span>";
+  requestAnimationFrame(() => t.classList.add("on"));
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600);
 }
 function ir(h, dir = "entra") { direcao = dir; if (location.hash.slice(1) === h) { desenhar(); } else location.hash = h; window.scrollTo(0, 0); }
 function voltar() {
@@ -754,7 +832,13 @@ document.addEventListener("click", async (ev) => {
   const d = el.dataset;
   if (d.ir) { ir(d.ir); return; }
   if (d.caso) { const c = CASOS.find((x) => x.id === d.caso); E.resp = { ...c.resp }; E.caso = c.id; E.regiao = c.resp.regiao; ir("resultado"); return; }
-  if (d.resp) { E.resp[PERGUNTAS[E.passo].id] = d.resp; desenhar(); return; }
+  if (d.resp) {
+    E.resp[PERGUNTAS[E.passo].id] = d.resp;
+    document.querySelectorAll(".opcao").forEach((o) => o.setAttribute("aria-checked", String(o === el)));
+    const b = $('[data-acao="avancar"]'); if (b) b.disabled = false;
+    try { navigator.vibrate && navigator.vibrate(8); } catch {}
+    clearTimeout(window._av); window._av = setTimeout(() => { if (rota().nome === "orientacao" && !E.revisao) avancar(); }, 380);
+    return; }
   if (d.editar != null) { E.passo = +d.editar; E.revisao = false; direcao = "volta"; desenhar(); return; }
   if (d.filtroIr) { E.filtro = d.filtroIr; return; }
   if (d.filtro) { E.filtro = d.filtro; desenhar(); return; }
@@ -762,13 +846,13 @@ document.addEventListener("click", async (ev) => {
   if (d.dia) { const dias = JSON.parse($("#dias").textContent); E.tele.dia = dias.find((x) => x.k === d.dia); desenhar(); return; }
   if (d.hora) { E.tele.hora = d.hora; desenhar(); return; }
   if (d.sugestao) { perguntar(d.sugestao); return; }
-  if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); el.textContent = "Copiado"; } catch { const r = document.createRange(); r.selectNodeContents($("#tel")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.textContent = "Selecionado"; } return; }
+  if (d.copiar) { try { await navigator.clipboard.writeText(d.copiar); el.textContent = "Copiado"; toast("Telefone copiado"); } catch { const r = document.createRange(); r.selectNodeContents($("#tel")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); el.textContent = "Selecionado"; } return; }
   switch (d.acao) {
     case "onb-prox": if (E.onb < 2) { E.onb++; desenhar(); } else { E.visto = true; ARM.set("visto", true); ir("inicio"); } break;
     case "onb-pular": E.visto = true; ARM.set("visto", true); ir("inicio"); break;
     case "rever-onb": E.visto = false; E.onb = 0; desenhar(); window.scrollTo(0, 0); break;
     case "nova": E.resp = {}; E.passo = 0; E.revisao = false; E.caso = null; if (location.hash === "#orientacao") { ev.preventDefault(); desenhar(); } break;
-    case "avancar": if (E.passo < PERGUNTAS.length - 1) { E.passo++; } else { E.revisao = true; } direcao = "entra"; desenhar(); window.scrollTo(0, 0); break;
+    case "avancar": clearTimeout(window._av); avancar(); break;
     case "ver-resultado": E.caso = null; E.regiao = E.resp.regiao; ARM.set("resp", E.resp); ARM.set("regiao", E.regiao); E.revisao = false; E.passo = 0; ir("resultado"); break;
     case "confirmar-tele": E.tele.ok = true; desenhar(); window.scrollTo(0, 0); break;
     case "entrar-sala": E.tele.sala = true; desenhar(); window.scrollTo(0, 0); break;
@@ -782,8 +866,8 @@ document.addEventListener("click", async (ev) => {
       break; }
     case "copiar-resumo": {
       const lbl = $("#lbl-copiar");
-      try { await navigator.clipboard.writeText(resumoTexto()); lbl.textContent = "Resumo copiado"; }
-      catch { lbl.textContent = "Não foi possível copiar"; }
+      try { await navigator.clipboard.writeText(resumoTexto()); toast("Resumo copiado. Cole no WhatsApp ou no e-mail."); lbl.textContent = "Copiar de novo"; }
+      catch { toast("Não foi possível copiar neste aparelho."); }
       break; }
     case "ditar":
       if (!dit) break;
