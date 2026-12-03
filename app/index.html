@@ -268,6 +268,26 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .enviar .btn { min-width: 52px; width: 52px; height: 52px; min-height: 52px; padding: 0; }
 .mic[aria-pressed="true"] { background: var(--danger); color: var(--surface); }
 .digitando { display: inline-flex; gap: 5px; padding: 4px 2px; }
+.bloco-ia { align-self: flex-start; display: flex; flex-direction: column; gap: 8px; max-width: 92%; }
+.bloco-ia .msg { max-width: 100%; }
+.ouvir-msg { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: .8em; font-weight: 700; color: var(--brand); padding: 6px 12px; border-radius: 999px; background: var(--brand-soft); transition: transform .25s var(--spring); }
+.ouvir-msg svg { width: 18px; height: 18px; }
+.ouvir-msg[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.rapidas { display: flex; flex-wrap: wrap; gap: 8px; }
+.rapidas button { padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--brand); color: var(--brand-deep); background: var(--surface); font-weight: 700; font-size: .9em; transition: transform .25s var(--spring); }
+.rapidas button:active { transform: scale(.95); }
+.voz-barra { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--surface-2); }
+.voz-barra .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.interruptor { width: 52px; height: 32px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background-color .3s; }
+.interruptor::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .35s var(--spring); }
+.interruptor[aria-checked="true"] { background: var(--brand); }
+.interruptor[aria-checked="true"]::after { transform: translateX(20px); }
+.falar-grande { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border-radius: 28px; background: linear-gradient(140deg, #0B5D5E, #1E8A83); color: #fff; text-align: center; }
+.falar-grande .mic-grande { width: 76px; height: 76px; border-radius: 50%; background: #fff; color: #0B5D5E; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.2); transition: transform .3s var(--spring); }
+.falar-grande .mic-grande svg { width: 34px; height: 34px; }
+.falar-grande .mic-grande[aria-pressed="true"] { background: #F2B8B5; color: #7A1A14; }
+.falar-grande .mic-grande:active { transform: scale(.92); }
+@media (prefers-reduced-motion: no-preference) { .falar-grande .mic-grande[aria-pressed="true"] { animation: escuta 1.4s ease-in-out infinite; } @keyframes escuta { 50% { box-shadow: 0 0 0 16px rgba(255,255,255,.18); } } }
 .digitando i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: block; }
 
 .artigo { display: flex; flex-direction: column; gap: 16px; }
@@ -549,7 +569,7 @@ const ILU = [
 const ARM = { get(k, d) { try { const v = localStorage.getItem("pc_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pc_" + k, JSON.stringify(v)); } catch {} } };
 const E = { resp: ARM.get("resp", {}), passo: 0, revisao: false, caso: null, regiao: ARM.get("regiao", "centro"), filtro: "ceo", vista: "mapa",
-  chat: [], busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
+  chat: [], vozAuto: ARM.get("vozAuto", true), falandoMsg: -1, peloMic: false, busca: "", tele: { dia: null, hora: null, ok: false }, onb: 0, grande: ARM.get("grande", false), visto: ARM.get("visto", false), salvos: ARM.get("salvos", []) };
 if (E.grande) document.documentElement.classList.add("grande");
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -774,14 +794,20 @@ T.guia = (id) => {
 };
 
 T.assistente = () => {
-  const sug = ["Meu filho tem autismo e não deixa o dentista examinar. Por onde começo?", "Como peço o encaminhamento para o CEO?", "Quais faculdades atendem pessoas com deficiência?"];
+  const sug = ["Meu filho tem autismo e não deixa o dentista examinar", "Como peço o encaminhamento para o CEO?", "Minha mãe idosa precisa extrair um dente"];
+  const ultIa = [...E.chat].reverse().find((m) => m.role === "assistant");
+  const ultimo = E.chat[E.chat.length - 1];
+  const bolhaIa = (m, i) => `<div class="bloco-ia"><div class="msg ia">${esc(m.content)}</div>${tts ? `<button class="ouvir-msg" data-ouvir-msg="${i}" aria-pressed="${E.falandoMsg === i}">${ic("som")}${E.falandoMsg === i ? "Parar" : "Ouvir"}</button>` : ""}</div>`;
   return { aba: "assistente", titulo: "Assistente", html: `<section class="tela">
-    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Como posso ajudar?</h1><p class="muted">Tire dúvidas sobre o caminho no SUS. O assistente usa a lista de serviços do app e não faz diagnóstico.</p></div>
-      <div class="sugestoes">${sug.map((s) => `<button data-sugestao="${esc(s)}">${ic("ajuda")}<span>${esc(s)}</span></button>`).join("")}</div>`}
-    <div class="chat" id="chat">${E.chat.map((m) => `<div class="msg ${m.role === "user" ? "eu" : "ia"}">${esc(m.content)}</div>`).join("")}</div>
+    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p></div>
+      ${dit ? `<div class="falar-grande"><button class="mic-grande" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar com o assistente"}">${ic("mic")}</button><strong>${ouvindo ? "Estou ouvindo… toque para terminar" : "Toque e fale"}</strong><span class="peq" style="opacity:.85">Se preferir, é só falar em vez de escrever.</span></div>` : ""}
+      <div class="sugestoes">${sug.map((x) => `<button data-sugestao="${esc(x)}">${ic("ajuda")}<span>${esc(x)}</span></button>`).join("")}</div>`}
+    ${tts ? `<div class="voz-barra">${ic("som")}<span class="txt"><strong>Ouvir as respostas</strong><span class="peq muted">O assistente lê cada resposta em voz alta</span></span><button class="interruptor" role="switch" aria-checked="${E.vozAuto}" aria-label="Ouvir as respostas" data-acao="voz-auto"></button></div>` : ""}
+    <div class="chat" id="chat">${E.chat.map((m, i) => m.role === "user" ? `<div class="msg eu">${esc(m.content)}</div>` : bolhaIa(m, i)).join("")}</div>
+    ${ultimo && ultimo.role === "assistant" && ultIa.opcoes && ultIa.opcoes.length ? `<div class="rapidas" aria-label="Respostas rápidas">${ultIa.opcoes.map((o) => `<button data-sugestao="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : ""}
     <p id="ia-status" class="peq muted" hidden></p>
-    <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua pergunta</label><textarea id="pergunta" rows="1" placeholder="Escreva sua pergunta"></textarea>
-      ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a pergunta"}">${ic("mic")}</button>` : ""}
+    <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua mensagem</label><textarea id="pergunta" rows="1" placeholder="${ouvindo ? "Ouvindo…" : "Escreva ou fale"}"></textarea>
+      ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a mensagem"}">${ic("mic")}</button>` : ""}
       <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form></section>` };
 };
 
@@ -815,12 +841,17 @@ T.fontes = () => ({ titulo: "Fontes dos dados", voltar: "mais", html: `<section 
 let sample = null, tts = null, dit = null, falando = false, ouvindo = false;
 (async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; } })();
 (async () => { try { tts = window.claude ? await window.claude.use("tts") : null; } catch { tts = null; }
-  if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (rota().nome === "resultado") desenhar(true); }); if (rota().nome === "resultado") desenhar(true); } })();
+  if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (!falando && E.falandoMsg >= 0) { E.falandoMsg = -1; if (rota().nome === "assistente") marcaOuvir(); } if (rota().nome === "resultado") desenhar(true); }); if (rota().nome === "resultado") desenhar(true); } })();
 (async () => { try { dit = window.claude ? await window.claude.use("dictation") : null; } catch { dit = null; }
   if (dit) {
     dit.onPartial(({ text }) => { const c = $("#pergunta"); if (c) c.placeholder = text; });
     dit.onFinal(({ text }) => { const c = $("#pergunta"); if (c) { c.value = (c.value ? c.value + " " : "") + text; c.placeholder = "Escreva sua pergunta"; } });
-    dit.onState(({ state }) => { ouvindo = state === "listening"; const b = document.querySelector('[data-acao="ditar"]'); if (b) b.setAttribute("aria-pressed", String(ouvindo)); });
+    dit.onState(({ state }) => {
+      const antes = ouvindo; ouvindo = state === "listening";
+      if (rota().nome === "assistente") {
+        const c = $("#pergunta"), txt = c ? c.value : "";
+        if (antes && !ouvindo && E.peloMic && txt.trim()) { E.peloMic = false; perguntar(txt); return; }
+        desenhar(true); const c2 = $("#pergunta"); if (c2) c2.value = txt; } });
     if (rota().nome === "assistente") desenhar(true); } })();
 function resumoTexto() {
   const N = NIVEIS[nivel(E.resp)], lista = N.filtro ? filtrar(N.filtro).slice(0, 3) : [];
@@ -829,17 +860,38 @@ function resumoTexto() {
 }
 function regras() {
   const linha = (s) => `- ${s.nome} (${TIPO[s.tipo]}${s.tipo === "hospital" ? `, ${s.internacoes} tratamentos sob anestesia/ano` : ""}): ${s.endereco}, ${s.bairro}. Tel. ${s.telefone || "não informado"}${s.obs && s.tipo !== "ceo" ? ". " + s.obs : ""}`;
-  return `Você é o assistente do protótipo "Porta Certa", que orienta famílias e cuidadores de pessoas com deficiência a encontrar atendimento odontológico no SUS, no município de São Paulo.
-Regras:
-- Responda em português do Brasil, em linguagem simples e acolhedora, em até 120 palavras.
-- Caminho no SUS: UBS → CEO (por encaminhamento da UBS; os 31 CEO atendem pacientes com necessidades especiais) → tratamento hospitalar sob anestesia geral (por encaminhamento do CEO, via regulação), para quem não pode ser atendido acordado na cadeira.
+  return `Você é a voz acolhedora do "Porta Certa", app que ajuda famílias e cuidadores de pessoas com deficiência a encontrar atendimento odontológico no SUS, no município de São Paulo. Muitas pessoas que falam com você estão cansadas, preocupadas ou têm dificuldade para ler. Sua resposta também será lida em voz alta.
+
+Como falar:
+- Português do Brasil, tom caloroso e paciente, como uma pessoa de confiança. Comece reconhecendo o que a pessoa sente ou contou (por exemplo: "Entendo, deve ser difícil..."), sem exagerar.
+- Frases curtas e palavras simples. Explique siglas na primeira vez (UBS é o posto de saúde; CEO é o Centro de Especialidades Odontológicas).
+- No máximo 80 palavras. Sem listas, sem asteriscos, sem markdown, sem emojis: texto corrido para ser ouvido.
+- Termine SEMPRE com UMA pergunta simples que ajude a entender o caso ou dar o próximo passo. Pergunte uma coisa por vez. O que costuma importar: idade do paciente; se há dor forte, inchaço ou sangramento agora; se a pessoa consegue ficar sentada na cadeira do dentista; se já tentou tratar num CEO; em que região da cidade mora; se já tem encaminhamento.
+- Na última linha, separada, escreva exatamente "OPÇÕES:" seguido de 2 a 4 respostas curtas para a sua pergunta, separadas por " | ". Exemplo: OPÇÕES: Sim, tem dor forte | Não, sem dor agora
+
+O que orientar:
+- Caminho no SUS: UBS → CEO (por encaminhamento da UBS; os 31 CEO da cidade atendem pacientes com necessidades especiais) → tratamento em hospital sob anestesia geral (por encaminhamento do CEO, via regulação), para quem não pode ser atendido acordado na cadeira.
 - Nunca faça diagnóstico, nunca indique remédios e nunca prometa vaga ou horário.
-- Dor forte, inchaço no rosto, sangramento que não para, febre ou dificuldade para respirar ou engolir: oriente atendimento de urgência hoje (UBS ou pronto-socorro; SAMU 192 se houver dificuldade para respirar).
-- Só cite serviços da lista abaixo. Se não souber, diga que não sabe e sugira a teleorientação do app.
+- Dor forte, inchaço no rosto, sangramento que não para, febre ou dificuldade para respirar ou engolir: oriente atendimento hoje (UBS ou pronto-socorro; SAMU 192 se houver dificuldade para respirar) antes de qualquer outra pergunta.
+- Só cite serviços da lista abaixo, no máximo dois, com nome e bairro. Se não souber, diga com sinceridade e sugira a teleorientação do app.
 - Faculdades e ONG complementam a rede do SUS e costumam ter triagem e lista de espera.
 
 Serviços:
 ${SERVICOS.map(linha).join("\n")}`;
+}
+function separaOpcoes(t) {
+  const m = String(t || "").match(/\n?\s*OP[ÇC][ÕO]ES\s*:\s*(.*)\s*$/i);
+  if (!m) return { texto: String(t || "").trim(), opcoes: [] };
+  return { texto: t.slice(0, m.index).trim(), opcoes: m[1].split("|").map((x) => x.trim()).filter(Boolean).slice(0, 4) };
+}
+const limpaParcial = (t) => String(t || "").replace(/\n?\s*OP[ÇC][ÕO]?E?S?\s*:?.*$/i, "").replace(/\n?\s*O?P?[ÇC]?$/, "").trim();
+function falarMsg(i) {
+  const m = E.chat[i]; if (!tts || !m) return;
+  E.falandoMsg = i; marcaOuvir();
+  tts.speak(m.content, { voice: "rounded", language: "pt-BR", rate: 0.95 }).catch(() => { if (E.falandoMsg === i) { E.falandoMsg = -1; marcaOuvir(); } });
+}
+function marcaOuvir() {
+  document.querySelectorAll("[data-ouvir-msg]").forEach((b) => { const on = +b.dataset.ouvirMsg === E.falandoMsg; b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic("som") + (on ? "Parar" : "Ouvir"); });
 }
 function erroIA(code) {
   if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) return "O assistente não está disponível nesta visualização.";
@@ -850,7 +902,8 @@ function erroIA(code) {
 async function perguntar(texto) {
   texto = (texto || "").trim();
   if (!texto) return;
-  if (!sample) { const st = $("#ia-status"); st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada."; return; }
+  if (!sample) { const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada."; } return; }
+  if (tts && falando) tts.stop();
   E.chat.push({ role: "user", content: texto });
   desenhar(true);
   const bolha = document.createElement("div");
@@ -858,11 +911,15 @@ async function perguntar(texto) {
   $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
   try {
-    const { text } = await sample([{ role: "user", content: regras() }, ...E.chat.slice(-8)], { cache: false, modelTier: "quick", onText: ({ text }) => { bolha.textContent = text; } });
-    E.chat.push({ role: "assistant", content: text });
+    const hist = E.chat.slice(-8).map((m) => ({ role: m.role, content: m.content }));
+    const { text } = await sample([{ role: "user", content: regras() }, { role: "assistant", content: "Combinado. Vou responder com carinho, de forma curta e terminar com uma pergunta e as OPÇÕES." }, ...hist],
+      { cache: false, modelTier: "quick", onText: ({ text }) => { const t = limpaParcial(text); if (t) bolha.textContent = t; } });
+    const { texto: resp, opcoes } = separaOpcoes(text);
+    E.chat.push({ role: "assistant", content: resp, opcoes });
     desenhar(true);
+    if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
   } catch (e) {
-    if (e && e.text) E.chat.push({ role: "assistant", content: e.text }); else E.chat.pop();
+    if (e && e.text) E.chat.push({ role: "assistant", content: separaOpcoes(e.text).texto, opcoes: [] }); else E.chat.pop();
     desenhar(true);
     const st = $("#ia-status"); st.hidden = false; st.textContent = erroIA(e && e.code);
   }
@@ -946,7 +1003,7 @@ document.addEventListener("pointerdown", (ev) => {
   b.append(o); setTimeout(() => o.remove(), 650);
 });
 document.addEventListener("click", async (ev) => {
-  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar]");
+  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg]");
   if (!el) return;
   const d = el.dataset;
   if (d.pin) { if (rota().nome === "servicos") abrirPainel(d.pin); else ir("servico-" + d.pin); return; }
@@ -964,6 +1021,7 @@ document.addEventListener("click", async (ev) => {
   if (d.dia) { E.tele.dia = E._dias.find((x) => x.k === d.dia); vibra(); desenhar(true); return; }
   if (d.hora) { E.tele.hora = d.hora; vibra(); desenhar(true); return; }
   if (d.sugestao) { perguntar(d.sugestao); return; }
+  if (d.ouvirMsg != null) { const i = +d.ouvirMsg; if (E.falandoMsg === i) { tts && tts.stop(); E.falandoMsg = -1; marcaOuvir(); } else falarMsg(i); return; }
   if (d.salvar) {
     const id = d.salvar; E.salvos = salvo(id) ? E.salvos.filter((x) => x !== id) : [...E.salvos, id]; ARM.set("salvos", E.salvos); vibra();
     toast(salvo(id) ? "Serviço salvo na tela inicial" : "Removido dos salvos"); desenhar(true); return; }
@@ -984,13 +1042,17 @@ document.addEventListener("click", async (ev) => {
       if (!tts) break;
       if (falando) { tts.stop(); break; }
       const N = NIVEIS[nivel(E.resp)];
-      tts.speak(`${N.tit}. ${N.txt} Seu caminho: ${N.trilha.map(([q, t]) => q + ", " + t).join(". ")}.`, { language: "pt-BR" }).catch(() => {});
+      tts.speak(`${N.tit}. ${N.txt} Seu caminho: ${N.trilha.map(([q, t]) => q + ", " + t).join(". ")}.`, { voice: "rounded", language: "pt-BR", rate: 0.95 }).catch(() => {});
       break; }
     case "copiar-resumo": {
       try { await navigator.clipboard.writeText(resumoTexto()); toast("Resumo copiado. Cole no WhatsApp ou no e-mail."); $("#lbl-copiar").textContent = "Copiar de novo"; }
       catch { toast("Não foi possível copiar neste aparelho."); }
       break; }
-    case "ditar": if (!dit) break; if (ouvindo) dit.stop().catch(() => {}); else dit.start().catch(() => {}); break;
+    case "ditar": if (!dit) break;
+      if (ouvindo) { dit.stop().catch(() => {}); }
+      else { if (tts && falando) tts.stop(); E.peloMic = true; dit.start().catch(() => { E.peloMic = false; }); }
+      break;
+    case "voz-auto": E.vozAuto = !E.vozAuto; ARM.set("vozAuto", E.vozAuto); el.setAttribute("aria-checked", String(E.vozAuto)); if (!E.vozAuto && tts && falando) tts.stop(); vibra(); break;
     case "grande": E.grande = !E.grande; ARM.set("grande", E.grande); document.documentElement.classList.toggle("grande", E.grande); desenhar(true); break;
   }
 });
