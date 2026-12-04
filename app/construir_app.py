@@ -28,7 +28,7 @@ COSLAT = 0.917
 
 MINUSCULAS = {"de", "da", "do", "das", "dos", "e"}
 SIGLAS = {"CEO", "II", "III", "I", "LRPD", "AME", "HC", "FMUSP", "USP", "HM", "SP", "UBS", "AE", "IOP",
-          "GRAACC", "ICESP", "INCOR", "IDPC", "UGA", "UNIFESP", "DR", "M"}
+          "GRAACC", "UPA", "AMA", "PA", "ICESP", "INCOR", "IDPC", "UGA", "UNIFESP", "DR", "M"}
 
 
 # O CNES grava nomes em maiúsculas e sem acento; devolve a grafia correta para exibição.
@@ -142,10 +142,15 @@ def main() -> None:
     assert sum(s["tipo"] == "ceo" for s in servicos) == 31
     assert sum(s["tipo"] == "hospital" for s in servicos) == 19
 
+    # Serviços municipais de urgência (lista da Prefeitura, out/2026): scripts/extrair_urgencia_sp.py
+    urg = pd.read_csv(RAIZ / "data/processed/urgencia_sp.csv", dtype=str).fillna("")
+    urgencia = [{"id": f"u{i}", "tipo": r.tipo, "nome": titulo(r.nome).replace(" - ", " – ").replace("Ama/ubs", "AMA/UBS").replace("Ubs ", "UBS "), "endereco": titulo(r.endereco),
+                 "bairro": titulo(r.bairro), "telefone": r.telefone, "regiao": r.regiao} for i, r in enumerate(urg.itertuples())]
     caminho, w, h = contorno()
     html = (AQUI / "template.html").read_text(encoding="utf-8")
     html = (html.replace("__DADOS__", json.dumps(servicos, ensure_ascii=False))
                 .replace("__CONTORNO__", caminho)
+                .replace("__URGENCIA__", json.dumps(urgencia, ensure_ascii=False))
                 .replace("__VIEWBOX__", f"0 0 {w} {h}"))
     (AQUI / "index.html").write_text(html, encoding="utf-8")
     print(f"app/index.html gerado ({len(html) // 1024} KB, {len(servicos)} serviços)")

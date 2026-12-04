@@ -306,6 +306,11 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .aval-op:active { transform: scale(.95); }
 .aval-op[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
 .aval .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.urg-tit { font-size: 1em; margin: 16px 0 8px; }
+.urg-item .txt { display: flex; flex-direction: column; gap: 2px; }
+.urg-acoes { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px; font-weight: 700; }
+.urg-acoes a { min-height: 32px; display: inline-flex; align-items: center; }
+#urg-regiao .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .modo-guiado { display: flex; gap: 8px; align-items: flex-start; } .modo-guiado svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .dica-mic { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; } .dica-mic svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
 .fig { display: block; width: 100%; height: auto; color: var(--ink); }
@@ -461,6 +466,9 @@ details.faq p { margin-top: 10px; color: var(--muted); }
 
 <script>
 const SERVICOS = __DADOS__;
+/* Urgência: UPA, hospitais municipais, PA e AMA da Prefeitura de São Paulo (out/2026), por região. */
+const URGENCIA = __URGENCIA__;
+const TIPO_URG = { upa: "UPA 24 horas e pronto atendimento", hm: "Hospital municipal (pronto-socorro)", pa: "Pronto atendimento", ama: "AMA / UBS de urgência" };
 const CONTORNO = "__CONTORNO__";
 const VIEWBOX = "__VIEWBOX__";
 const PROJ = { lon0: -46.83, lat1: -23.35, cos: 0.917, esc: 1000 };
@@ -526,8 +534,8 @@ function motivos(r) {
 }
 const NIVEIS = {
   urg: { ic: "alerta", rot: "Atenção hoje", tit: "Procure atendimento de urgência",
-    txt: "Dor forte, inchaço no rosto ou sangramento que não para precisam de avaliação no mesmo dia. Procure a UBS mais próxima (acolhimento) ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192 (SAMU).",
-    trilha: [["Hoje", "UBS (acolhimento) ou pronto-socorro"], ["Depois da urgência", "Avaliação na UBS"], ["Se precisar", "Encaminhamento ao CEO"]],
+    txt: "Dor forte, inchaço no rosto, febre ou sangramento que não para precisam de avaliação no mesmo dia. Procure a UBS ou AMA com atendimento de urgência, uma UPA 24 horas ou o pronto-socorro do hospital mais próximo. Se houver dificuldade para respirar ou engolir, ligue 192 (SAMU).",
+    trilha: [["Hoje", "UBS ou AMA de urgência, UPA 24 horas ou pronto-socorro do hospital"], ["Depois da urgência", "Avaliação na UBS"], ["Se precisar", "Encaminhamento ao CEO"]],
     levar: ["Documento com foto e Cartão SUS do paciente", "Lista dos remédios em uso", "Laudos ou relatórios médicos, se houver"], filtro: null },
   n1: { ic: "casa", rot: "Atenção básica", tit: "Comece pela UBS, o posto de saúde",
     txt: "A UBS (Unidade Básica de Saúde) é o posto de saúde do seu bairro. A equipe de saúde bucal faz a consulta, a limpeza e o acompanhamento. Se for preciso um tratamento especializado, ela encaminha para o CEO.",
@@ -677,15 +685,15 @@ const GUIAS = [
       { fig: "alerta", t: "Observe o comportamento", d: "Recusar comida, mastigar só de um lado, levar a mão ao rosto, bater no rosto, irritação ou dificuldade para dormir podem ser dor de dente." },
       { fig: "alerta", t: "Procure a UBS se notar", d: "Manchas ou buracos nos dentes, sangramento frequente da gengiva, mau hálito que não passa ou ferida que não cicatriza em 15 dias." } ],
     dica: "Tire uma foto quando notar algo diferente. Ela ajuda o dentista a entender como estava.",
-    atencao: "Urgência: inchaço no rosto, febre com dor de dente, ou dificuldade para engolir ou respirar. Procure um pronto-socorro na hora ou ligue 192." },
+    atencao: "Urgência: inchaço no rosto, febre com dor de dente, ou dificuldade para engolir ou respirar. Procure na hora uma UPA 24 horas ou o pronto-socorro do hospital mais próximo, ou ligue 192. A lista por região está na tela “Atenção hoje”." },
   { id: "acidente", grupo: "ajuda", fig: "leite", tit: "Queda ou pancada nos dentes", res: "O que fazer se um dente quebrar ou sair", tempo: 2,
     porque: "Quedas são mais comuns em quem tem convulsões ou dificuldade de equilíbrio. Agir rápido pode salvar o dente.",
     passos: [
       { fig: "leite", t: "Dente permanente que saiu: guarde no leite", d: "Segure pela parte branca, nunca pela raiz. Se estiver sujo, enxágue rapidamente com água, sem esfregar. Coloque em um copo com leite ou soro fisiológico." },
-      { fig: "alerta", t: "Procure atendimento imediatamente", d: "O ideal é ser atendido em até 1 hora. Vá a um pronto-socorro ou à UBS e leve o dente." },
+      { fig: "alerta", t: "Procure atendimento imediatamente", d: "O ideal é ser atendido em até 1 hora. Vá a uma UPA 24 horas, ao pronto-socorro de um hospital ou à UBS, e leve o dente." },
       { fig: "faces", t: "Dente de leite: não recoloque", d: "Leve a criança para avaliação. Recolocar um dente de leite pode prejudicar o dente permanente que está nascendo." } ],
     dica: "Se a pessoa usa protetor bucal ou tem crises frequentes, converse com o dentista sobre proteção para os dentes.",
-    atencao: "Se houve pancada forte na cabeça, desmaio, vômito ou sangramento que não para, procure o pronto-socorro ou ligue 192 antes de qualquer coisa." },
+    atencao: "Se houve pancada forte na cabeça, desmaio, vômito ou sangramento que não para, procure o pronto-socorro do hospital mais próximo ou ligue 192 antes de qualquer coisa." },
 ];
 const textoGuia = (g) => `${g.tit}. ${g.porque} ${g.passos.map((p, i) => `Passo ${i + 1}: ${p.t}. ${p.d}`).join(" ")} Dica: ${g.dica} Atenção: ${g.atencao}`.slice(0, 1990);
 const FAQ = [
@@ -982,7 +990,7 @@ T.teleconsulta = () => {
   // 2. Urgência não espera agendamento.
   if (n === "urg") return { titulo: "Teleorientação", voltar: true, html: `<section class="tela">
     <div class="nivel urg"><div class="topo"><span class="ic">${ic("alerta")}</span><span class="eyebrow">Atenção hoje</span></div><h1>Neste caso, não espere a teleorientação</h1>
-      <p>Pelas respostas, há sinais de urgência. Procure a UBS ou um pronto-socorro ainda hoje.</p></div>
+      <p>Pelas respostas, há sinais de urgência. Procure ainda hoje a UBS ou AMA de urgência, uma UPA 24 horas ou o pronto-socorro do hospital mais próximo.</p></div>
     <a class="btn btn-pri btn-bloco" href="#urgencia">Ver o que fazer agora</a>
     <a class="btn btn-borda btn-bloco" href="#orientacao" data-acao="nova">Refazer a orientação</a></section>` };
   const N = NIVEIS[n], pf = E.perfil;
@@ -1052,13 +1060,25 @@ T.meusdados = () => { const pf = E.perfil; return { titulo: "Meus dados", voltar
   ${pf.responsavel ? dl([["Nome", pf.responsavel], ["Você é", pf.relacao], ["Contato", pf.telefone], ["Paciente", pf.paciente], ["Cartão SUS", pf.sus || "Não informado"]]) : `<div class="vazio">${ic("pessoa")}<strong>Nenhum dado guardado</strong><span class="peq">Os dados são pedidos só na hora de agendar uma teleorientação.</span></div>`}
   ${pf.responsavel ? `<button class="btn btn-borda btn-bloco" data-acao="apagar-dados">Apagar meus dados e agendamentos</button>` : ""}</section>` }; };
 
+function urgenciaRegiao() {
+  const r = REGIOES[E.regiao] ? E.regiao : "centro", lista = URGENCIA.filter((u) => u.regiao === r);
+  const grupo = (t, max) => { const l = lista.filter((u) => u.tipo === t || (t === "upa" && u.tipo === "pa")); return l.length ? `<h3 class="urg-tit">${TIPO_URG[t]}</h3><div class="lista-menu">${l.slice(0, max).map(itemUrg).join("")}</div>${l.length > max ? `<p class="peq muted">E mais ${l.length - max} na ${esc(REGIOES[r].nome)}.</p>` : ""}` : ""; };
+  return `<div class="secao" id="urg-regiao"><h2>Serviços de urgência na ${esc(REGIOES[r].nome)}</h2>
+    <div class="chips" role="group" aria-label="Escolha a região">${Object.entries(REGIOES).map(([k, v]) => `<button class="chip" data-urg-regiao="${k}" aria-pressed="${k === r}">${esc(v.nome)}</button>`).join("")}</div>
+    ${grupo("upa", 20)}${grupo("hm", 10)}${grupo("ama", 6)}
+    <p class="peq muted">Fonte: Prefeitura de São Paulo, lista de estabelecimentos da Secretaria Municipal da Saúde (outubro de 2026). Horários e serviços podem mudar: se puder, ligue antes.</p></div>`;
+}
+const itemUrg = (u) => `<div class="linha-item urg-item"><span class="ic">${ic(u.tipo === "hm" ? "hospital" : "alerta")}</span><span class="txt"><strong>${esc(u.nome)}</strong><span class="peq muted">${esc(u.endereco)} · ${esc(u.bairro)}</span>
+  <span class="urg-acoes">${u.telefone ? `<a class="link" href="tel:${u.telefone.replace(/\D/g, "")}">${esc(u.telefone)}</a>` : ""}<a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.endereco + ", " + u.bairro + ", São Paulo - SP")}" target="_blank" rel="noopener">Como chegar</a></span></span></div>`;
 T.urgencia = () => ({ titulo: "Atenção hoje", voltar: true, html: `<section class="tela artigo">
   <div class="nivel urg"><div class="topo"><span class="ic">${ic("alerta")}</span><span class="eyebrow">Urgência odontológica</span></div><h1>Procure atendimento ainda hoje</h1>
     <p>Dor forte, inchaço no rosto ou no pescoço, febre com dor de dente, trauma (dente quebrado ou arrancado) ou sangramento que não para precisam de avaliação no mesmo dia.</p></div>
+  <div class="cartao" style="text-align:center;align-items:center"><span class="eyebrow">Dificuldade para respirar ou engolir, ou inchaço que aumenta rápido</span><span class="numero-grande">192</span><p>Ligue para o SAMU. <a class="link" href="tel:192">Ligar 192</a></p></div>
   <div class="cartao"><h2>Onde ir</h2><ol class="trilha">
-    <li class="agora"><span class="n">1</span><span class="txt"><strong>UBS mais próxima</strong><span class="peq muted">Peça o acolhimento de urgência no horário de funcionamento.</span></span></li>
-    <li class="agora"><span class="n">2</span><span class="txt"><strong>Pronto-socorro</strong><span class="peq muted">À noite, nos fins de semana ou se a UBS estiver fechada.</span></span></li></ol></div>
-  <div class="cartao" style="text-align:center;align-items:center"><span class="eyebrow">Dificuldade para respirar ou engolir</span><span class="numero-grande">192</span><p>Ligue para o SAMU.</p></div>
+    <li class="agora"><span class="n">1</span><span class="txt"><strong>UBS ou AMA com atendimento de urgência</strong><span class="peq muted">Durante o dia, peça o acolhimento de urgência. Algumas UBS funcionam junto com uma AMA, que atende urgências.</span></span></li>
+    <li class="agora"><span class="n">2</span><span class="txt"><strong>UPA 24 horas</strong><span class="peq muted">À noite, nos fins de semana ou se a UBS estiver fechada. Funciona todos os dias, a qualquer hora.</span></span></li>
+    <li class="agora"><span class="n">3</span><span class="txt"><strong>Pronto-socorro do hospital mais próximo</strong><span class="peq muted">Em casos graves: inchaço que aumenta rápido, febre alta ou trauma no rosto.</span></span></li></ol></div>
+  ${urgenciaRegiao()}
   <div class="cartao"><h2>Dente arrancado por trauma</h2><p>Segure pela coroa, sem tocar na raiz. Se estiver sujo, lave rapidamente em água corrente. Leve o dente dentro de um copo com leite ou soro e procure atendimento imediatamente.</p></div>
   ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}</section>` });
 
@@ -1160,7 +1180,7 @@ T.termos = () => ({ titulo: "Termos de uso", voltar: "mais", html: `<section cla
   <div class="cartao"><h2>O que o app não faz</h2><ul class="lista-check">
     <li>${ic("alerta")}<span>Não faz diagnóstico e não substitui a consulta. Quem avalia e decide o tratamento é sempre o dentista.</span></li>
     <li>${ic("alerta")}<span>Não marca consulta no SUS. O acesso ao CEO e ao hospital continua sendo por encaminhamento, pela UBS e pela regulação.</span></li>
-    <li>${ic("alerta")}<span>Não serve para emergências. Em caso de dor forte, inchaço, sangramento ou febre, procure um pronto-socorro ou ligue 192 (SAMU).</span></li></ul></div>
+    <li>${ic("alerta")}<span>Não serve para emergências. Em caso de dor forte, inchaço, sangramento ou febre, procure uma UPA 24 horas, um pronto-socorro ou ligue 192 (SAMU).</span></li></ul></div>
   <div class="cartao"><h2>Sobre o assistente</h2><p>O assistente usa inteligência artificial. Ele pode errar: confira as informações importantes com a UBS ou na teleorientação. Não escreva nome, documento ou endereço na conversa.</p></div>
   <div class="cartao"><h2>Seus dados</h2><p>Só pedimos dados pessoais para agendar a teleorientação, com a sua autorização. Você pode ver e apagar tudo em Mais › Meus dados. Detalhes na <a href="#privacidade">política de privacidade</a>.</p></div>
   <div class="cartao"><h2>Protótipo acadêmico</h2><p>Este app é um protótipo de pesquisa da Faculdade de Odontologia da USP (FOUSP), apresentado na XXVI JoCAPE. As regras de orientação estão em validação clínica. Neste protótipo, a teleorientação e os lembretes são simulados: nenhum dentista recebe os agendamentos ainda.</p></div>
@@ -1276,12 +1296,15 @@ Como falar:
 O que orientar:
 - Caminho no SUS: UBS → CEO (por encaminhamento da UBS; os 31 CEO da cidade atendem pacientes com necessidades especiais) → tratamento em hospital sob anestesia geral (por encaminhamento do CEO, via regulação), para quem não pode ser atendido acordado na cadeira.
 - Nunca faça diagnóstico, nunca indique remédios e nunca prometa vaga ou horário.
-- Dor forte, inchaço no rosto, sangramento que não para, febre ou dificuldade para respirar ou engolir: oriente atendimento hoje (UBS ou pronto-socorro; SAMU 192 se houver dificuldade para respirar) antes de qualquer outra pergunta.
+- Dor forte, inchaço no rosto ou no pescoço (edema de face), sangramento que não para, febre ou trauma: oriente atendimento hoje, antes de qualquer outra pergunta. Opções: UBS ou AMA com atendimento de urgência (de dia), UPA 24 horas, ou o pronto-socorro do hospital mais próximo. Dificuldade para respirar ou engolir, ou inchaço que aumenta rápido: SAMU 192 na hora. Se souber a região, cite até duas UPAs da lista "Urgência" abaixo, com nome e bairro, e sugira o botão "Ver serviços de urgência".
 - Só cite serviços da lista abaixo, no máximo dois, com nome e bairro. Se não souber, diga com sinceridade e sugira a teleorientação do app.
 - Faculdades e ONG complementam a rede do SUS e costumam ter triagem e lista de espera.
 
 Serviços:
-${SERVICOS.map(linha).join("\n")}`;
+${SERVICOS.map(linha).join("\n")}
+
+Urgência (UPA 24 horas, por região; não use estes nas linhas SERVIÇOS):
+${Object.keys(REGIOES).map((r) => `- ${REGIOES[r].nome}: ${URGENCIA.filter((u) => u.regiao === r && u.tipo === "upa").map((u) => `${u.nome} (${u.bairro})`).join("; ")}`).join("\n")}`;
 }
 const CHAVES = /^\s*(OP[ÇC][ÕO]ES|DADOS|SERVI[ÇC]OS)\s*:\s*(.*)$/i;
 const CODIGOS = { quem: ["crianca", "adolescente", "adulto"], situacao: ["urgencia", "rotina", "tratamento", "encaminhado"], cadeira: ["sim", "ajuda", "nao"], tentou: ["sim", "nao"], regiao: Object.keys(REGIOES) };
@@ -1378,7 +1401,8 @@ function extraiG(texto, aguardando) {
   if (aguardando === "cadeira" && !d.cadeira) { if (/^\s*sim\b/.test(t)) d.cadeira = "sim"; else if (/^\s*nao\b/.test(t)) d.cadeira = "nao"; }
   return d;
 }
-const faltaG = (c) => ORDEM_G.find((k) => !c[k] && !(k === "tentou" && c.cadeira !== "nao" && c.situacao !== "encaminhado"));
+// Em urgência, pula as perguntas sobre a cadeira: o que importa é a região, para indicar onde ir hoje.
+const faltaG = (c) => ORDEM_G.find((k) => !c[k] && !(k === "tentou" && c.cadeira !== "nao" && c.situacao !== "encaminhado") && !(c.situacao === "urgencia" && (k === "cadeira" || k === "tentou")));
 function respostaGuiada(texto) {
   const n = semAcento(texto);
   if (/comecar de novo|recomecar/.test(n)) { E.casoChat = {}; E.aguardaG = "quem"; return { texto: "Claro, vamos recomeçar. " + FALA_G.quem, opcoes: PERGUNTAS[0].opcoes.map((o) => o.t), servicos: [] }; }
@@ -1391,7 +1415,7 @@ function respostaGuiada(texto) {
   if (!Object.keys(antes).length) pre = "Obrigado por contar. Vou fazer algumas perguntas rápidas para indicar o melhor caminho. ";
   else if (!entendeu) pre = "Desculpe, não entendi bem. Pode tocar em uma das respostas abaixo. ";
   else pre = ["Entendi. ", "Certo, obrigado. ", "Anotado. "][Object.keys(c).length % 3];
-  if (novo.situacao === "urgencia" && antes.situacao !== "urgencia") pre += "Dor forte, inchaço ou sangramento precisam de atenção hoje: procure a UBS ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192. ";
+  if (novo.situacao === "urgencia" && antes.situacao !== "urgencia") pre += "Dor forte, inchaço ou sangramento precisam de atenção hoje: procure a UBS ou AMA de urgência, uma UPA 24 horas ou o pronto-socorro do hospital mais próximo. Se houver dificuldade para respirar ou engolir, ligue 192. ";
   if (prox) {
     E.aguardaG = prox;
     const q = PERGUNTAS.find((x) => x.id === prox);
@@ -1401,6 +1425,11 @@ function respostaGuiada(texto) {
   const r = { ...c, tentou: c.tentou || "nao" }, nv = nivel(r), N = NIVEIS[nv];
   const ceo = filtrar("ceo")[0], hosp = filtrar("hospital")[0];
   const lista = nv === "n3" ? [ceo, hosp] : nv === "urg" ? [] : filtrar("ceo").slice(0, 2);
+  if (nv === "urg") {
+    if (!c.cadeira) c.cadeira = "sim";
+    const upas = URGENCIA.filter((u) => u.regiao === c.regiao && u.tipo === "upa").slice(0, 2);
+    return { texto: `${pre}Pronto. Como há sinais de urgência, o atendimento deve ser hoje.${upas.length ? ` Na ${REGIOES[c.regiao].nome}, por exemplo: ${upas.map((u) => `${u.nome}, no bairro ${u.bairro}`).join(", ou ")}.` : ""} Toque em "Ver serviços de urgência" para ver endereços e telefones.`, opcoes: ["Ver serviços de urgência", "Começar de novo"], servicos: [] };
+  }
   const perto = nv === "n3" ? ` O caminho começa no CEO: perto de vocês fica o ${ceo.nome}. De lá, pedem o encaminhamento para o hospital.` : nv === "urg" ? "" : ` Perto de vocês fica o ${ceo.nome}.`;
   return { texto: `${pre}Pronto, já entendi o caso. ${N.tit}.${perto} Toque em "Ver meu caminho no SUS" para ver o passo a passo e o que levar.`, opcoes: ["Ver meu caminho no SUS", "Começar de novo"], servicos: lista.map((x) => x.id) };
 }
@@ -1413,6 +1442,7 @@ function responderGuiado(texto) {
 async function perguntar(texto) {
   texto = (texto || "").trim();
   if (!texto) return;
+  if (/^ver servicos de urgencia/i.test(semAcento(texto))) { if (E.casoChat.regiao) E.regiao = E.casoChat.regiao; if (tts && falando) tts.stop(); ir("urgencia"); return; }
   if (/^ver meu caminho/i.test(semAcento(texto)) && casoCompleto(E.casoChat)) { verCaminhoChat(); return; }
   if (!sample && !E.demo) {
     const b = $("#btn-enviar"); if (b) b.disabled = true;
@@ -1569,7 +1599,7 @@ document.addEventListener("pointerdown", (ev) => {
   b.append(o); setTimeout(() => o.remove(), 650);
 });
 document.addEventListener("click", async (ev) => {
-  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg],[data-sala],[data-cancelar],[data-aval],[data-faltou]");
+  const el = ev.target.closest("[data-acao],[data-resp],[data-caso],[data-filtro],[data-filtro-ir],[data-vista],[data-pin],[data-editar],[data-dia],[data-hora],[data-sugestao],[data-copiar],[data-salvar],[data-ouvir-msg],[data-sala],[data-cancelar],[data-aval],[data-faltou],[data-urg-regiao]");
   if (!el) return;
   const d = el.dataset;
   if (d.pin) { if (rota().nome === "servicos") abrirPainel(d.pin); else ir("servico-" + d.pin); return; }
@@ -1582,6 +1612,7 @@ document.addEventListener("click", async (ev) => {
     return; }
   if (d.editar != null) { E.passo = +d.editar; E.revisao = false; direcao = "volta"; desenhar(); return; }
   if (d.filtroIr) { E.filtro = d.filtroIr; return; }
+  if (d.urgRegiao) { E.regiao = d.urgRegiao; ARM.set("regiao", E.regiao); vibra(); const el2 = $("#urg-regiao"); if (el2) { el2.outerHTML = urgenciaRegiao(); $(`[data-urg-regiao="${d.urgRegiao}"]`)?.focus(); } return; }
   if (d.aval) { vibra(); const a = salvaAval({ nota: d.aval, faltou: d.aval === "sim" ? [] : (avalAtual()?.faltou || []) }); repintaAval(); if (a.nota === "sim") toast("Obrigado pela resposta!"); return; }
   if (d.faltou) { vibra(); const f = new Set(avalAtual()?.faltou || []); f.has(d.faltou) ? f.delete(d.faltou) : f.add(d.faltou); salvaAval({ faltou: [...f] }); repintaAval(); return; }
   if (d.filtro) { E.filtro = d.filtro; desenhar(true); return; }
