@@ -68,5 +68,6 @@ Palavras usadas sempre do mesmo jeito em todo o app:
 | pacientes com necessidades especiais | — | Só ao falar da especialidade atendida nos CEO. |
 | UBS, o posto de saúde | só "UBS" na primeira vez | Explicar a sigla na primeira vez em cada tela. |
 | CEO (Centro de Especialidades Odontológicas) | centro especializado | Sigla explicada na primeira vez. |
+| prótese total, prótese removível | dentadura | Termo técnico correto. |
 | orientação | triagem, avaliação | O app orienta; quem avalia é o dentista. |
 | Começar orientação / Refazer a orientação | Responder perguntas, Descobrir o nível | Os dois únicos rótulos de botão para o questionário. |
