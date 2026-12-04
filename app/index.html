@@ -1138,7 +1138,7 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
     <button class="linha-item" data-acao="rever-onb"><span class="ic">${ic("play")}</span><span class="txt"><strong>Ver apresentação inicial</strong></span><span class="seta">${ic("seta")}</span></button></div>
   <div class="cartao"><span class="eyebrow">Sobre o projeto</span><p>Protótipo do projeto apresentado na XXVI JoCAPE (FOUSP, 2026), pôster PP-06. As regras de orientação, a teleorientação e o assistente estão em validação clínica.</p></div>
-  <p class="versao">${NOME} · versão protótipo 3.1</p></section>` });
+  <p class="versao">${NOME} · versão protótipo 3.2</p></section>` });
 T.ajuda = () => ({ titulo: "Perguntas frequentes", voltar: "mais", html: `<section class="tela">
   <div class="secao"><span class="eyebrow">Ajuda</span><h1>Perguntas frequentes</h1></div>
   ${FAQ.map(([q, a]) => `<details class="faq"><summary>${esc(q)}${ic("seta")}</summary><p>${esc(a)}</p></details>`).join("")}</section>` });
@@ -1434,10 +1434,14 @@ async function perguntar(texto) {
     const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
     return;
   }
+  let esgotou = false; const esgotouIA = () => esgotou;
   try {
     const hist = E.chat.slice(-8).map((m) => ({ role: m.role, content: m.content }));
+    // Se a IA não começar a responder em 20 s (ex.: pedido de permissão escondido no celular), cai no modo guiado.
+    const ctl = new AbortController(); let comecou = false;
+    const relogio = setTimeout(() => { if (!comecou) { esgotou = true; ctl.abort(); } }, 20000);
     const { text } = await sample([{ role: "user", content: regras() }, { role: "assistant", content: "Combinado. Vou responder com carinho, de forma curta, terminar com uma pergunta e depois escrever as linhas OPÇÕES, DADOS e SERVIÇOS." }, ...hist],
-      { cache: false, modelTier: "quick", onText: ({ text }) => { const t = limpaParcial(text); if (t) bolha.textContent = t; } });
+      { cache: false, modelTier: "quick", signal: ctl.signal, onText: ({ text }) => { comecou = true; const t = limpaParcial(text); if (t) bolha.textContent = t; } }).finally(() => clearTimeout(relogio));
     const { texto: resp, opcoes, dados, servicos } = separaOpcoes(text);
     E.casoChat = { ...E.casoChat, ...dados };
     if (E.casoChat.regiao) E.regiao = E.casoChat.regiao;
@@ -1446,6 +1450,7 @@ async function perguntar(texto) {
     desenhar(true);
     if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
   } catch (e) {
+    if (esgotouIA(e)) { sample = null; iaPronta = false; responderGuiado(texto); return; }
     const semIA = ["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(e && e.code);
     if (e && e.text && !semIA) E.chat.push({ role: "assistant", content: separaOpcoes(e.text).texto, opcoes: [] }); else if (!semIA) E.chat.pop();
     desenhar(true);
