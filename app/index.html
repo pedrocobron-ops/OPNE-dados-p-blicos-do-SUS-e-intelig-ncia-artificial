@@ -1138,7 +1138,7 @@ T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
     <a class="linha-item" href="#fontes"><span class="ic">${ic("base")}</span><span class="txt"><strong>Fontes dos dados</strong><span class="peq muted">CNES, SIH/SUS, Prefeitura e instituições</span></span><span class="seta">${ic("seta")}</span></a>
     <button class="linha-item" data-acao="rever-onb"><span class="ic">${ic("play")}</span><span class="txt"><strong>Ver apresentação inicial</strong></span><span class="seta">${ic("seta")}</span></button></div>
   <div class="cartao"><span class="eyebrow">Sobre o projeto</span><p>Protótipo do projeto apresentado na XXVI JoCAPE (FOUSP, 2026), pôster PP-06. As regras de orientação, a teleorientação e o assistente estão em validação clínica.</p></div>
-  <p class="versao">${NOME} · versão protótipo 3.2</p></section>` });
+  <p class="versao">${NOME} · versão protótipo 3.3</p></section>` });
 T.ajuda = () => ({ titulo: "Perguntas frequentes", voltar: "mais", html: `<section class="tela">
   <div class="secao"><span class="eyebrow">Ajuda</span><h1>Perguntas frequentes</h1></div>
   ${FAQ.map(([q, a]) => `<details class="faq"><summary>${esc(q)}${ic("seta")}</summary><p>${esc(a)}</p></details>`).join("")}</section>` });
@@ -1187,7 +1187,13 @@ function vozDoAparelho() {
   const ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === "undefined") return null;
   const ouv = []; let atual = null;
   const avisa = (state, reason) => ouv.forEach((f) => { try { f({ state, reason }); } catch {} });
-  const escolhe = () => { const v = ss.getVoices(); return v.find((x) => /pt[-_]BR/i.test(x.lang)) || v.find((x) => /^pt/i.test(x.lang)) || null; };
+  // Escolhe a melhor voz em português: prefere as "melhoradas/premium" e evita as vozes de brincadeira do iPhone (Eddy, Vovó etc.).
+  const RUINS = /eddy|flo\b|grandma|grandpa|vov[oó]|reed|rocko|sandy|shelley|bells|boing|bubbles|cellos|wobble|organ|bahh|albert|fred|junior|ralph|kathy|zarvox|trinoids|whisper|jester|superstar|bad news|good news/i;
+  const nota = (x) => (/pt[-_]BR/i.test(x.lang) ? 100 : /^pt/i.test(x.lang) ? 40 : -999) + (/premium|enhanced|melhorad|aprimorad|neural|natural/i.test(x.name + " " + x.voiceURI) ? 50 : 0)
+    + (/luciana|felipe|fernanda|francisca|google portugu/i.test(x.name) ? 20 : 0) + (x.localService ? 5 : 0) - (RUINS.test(x.name) ? 500 : 0);
+  let melhor = null;
+  const escolhe = () => { if (melhor) return melhor; const v = ss.getVoices().filter((x) => /^pt/i.test(x.lang)).sort((p, q) => nota(q) - nota(p)); melhor = v[0] && nota(v[0]) > 0 ? v[0] : null; return melhor; };
+  try { ss.addEventListener("voiceschanged", () => { melhor = null; escolhe(); }); } catch {}
   // O iPhone só libera a voz depois de um toque: "destrava" no primeiro toque na tela.
   const destrava = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; ss.speak(u); } catch {} document.removeEventListener("click", destrava, true); };
   document.addEventListener("click", destrava, true);
@@ -1199,7 +1205,7 @@ function vozDoAparelho() {
       ss.cancel();
       return new Promise((res, rej) => {
         const u = new SpeechSynthesisUtterance(String(texto).slice(0, 2000));
-        u.lang = "pt-BR"; const v = escolhe(); if (v) u.voice = v; u.rate = o.rate || 1;
+        u.lang = "pt-BR"; const v = escolhe(); if (v) { u._voz = v.name; try { u.voice = v; } catch {} } u.rate = o.rate || 1;
         const eu = { res, rej }; atual = eu;
         u.onstart = () => avisa("speaking");
         u.onend = () => { if (atual === eu) { atual = null; avisa("idle", "completed"); res(); } };
