@@ -301,12 +301,29 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .svc-mini .linha-item { padding: 12px 14px; }
 .caso-pronto { border-radius: var(--r); padding: 18px; background: var(--brand-soft); display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--brand); }
 .aval .aval-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
-.aval-op { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--line-soft); border-radius: 14px; background: var(--surface); font-weight: 700; font-size: .9em; color: var(--text); transition: all .25s var(--spring); }
+.aval-op { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--line-soft); border-radius: 14px; background: var(--surface); font-weight: 700; font-size: .9em; color: var(--ink); transition: all .25s var(--spring); }
 .aval-op svg { width: 28px; height: 28px; }
 .aval-op:active { transform: scale(.95); }
 .aval-op[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
 .aval .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.modo-guiado { display: flex; gap: 8px; align-items: flex-start; } .modo-guiado svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .dica-mic { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; } .dica-mic svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.fig { display: block; width: 100%; height: auto; color: var(--ink); }
+.guia-heroi .fig { max-width: 360px; margin: 0 auto; }
+.cuid-destaque { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-soft); color: inherit; text-decoration: none; }
+.cuid-destaque strong { display: block; font-size: 1.1em; margin: 2px 0; }
+.cuid-lista { display: flex; flex-direction: column; gap: 10px; }
+.cuid-item { display: grid; grid-template-columns: 84px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-soft); color: inherit; text-decoration: none; min-height: 72px; }
+.cuid-item .txt { display: flex; flex-direction: column; gap: 2px; }
+.fig-mini { border-radius: 10px; }
+.passos-guia { list-style: none; padding: 0 !important; margin: 0; display: flex; flex-direction: column; gap: 12px !important; }
+.passo-g { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; padding: 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-soft); }
+.passo-g h3 { margin: 2px 0 4px; font-size: 1.02em; }
+.passo-g p { margin: 0; }
+@media (max-width: 360px) { .passo-g { grid-template-columns: 1fr; } .passo-g .fig { max-width: 220px; } }
+.dica-cuid { background: var(--accent-soft); border-color: transparent; }
+.dica-cuid h2 { display: flex; gap: 8px; align-items: center; } .dica-cuid h2 svg { width: 22px; height: 22px; color: var(--accent); }
+:root.contraste .fig rect:first-child { fill: #fff; }
 .ia-aviso .acoes-ia { display: grid; gap: 8px; margin-top: 10px; }
 .caso-pronto .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .falar-de-novo { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; width: 100%; border-radius: 999px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--brand-ink); font-weight: 700; font-size: 1.02em; box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 28%, transparent); transition: transform .25s var(--spring); }
@@ -525,28 +542,152 @@ const NIVEIS = {
     trilha: [["Primeiro", "CEO: avaliação e pedido de tratamento hospitalar"], ["Depois", "Regulação do SUS agenda o hospital"], ["Por fim", "Hospital: tratamento sob anestesia geral"]],
     levar: ["Documento com foto e Cartão SUS do paciente", "Relatório do CEO sobre a tentativa de tratamento", "Laudos médicos e lista dos remédios em uso", "Exames recentes, se houver"], filtro: "hospital" },
 };
+/* ---------- Cuidados em casa: guias ilustrados ----------
+   Ilustrações no estilo da marca: só ângulos retos nos objetos; fundo com o arredondamento do ícone.
+   Base: Ministério da Saúde, Guia de Atenção à Saúde Bucal da Pessoa com Deficiência (2019) e
+   Guia de Recomendações para o Uso de Fluoretos no Brasil (2009). Conteúdo em revisão pela equipe clínica. */
+const CO = { t: "#0B5D5E", t2: "#1E8A83", a: "#F0AA4B", l: "#F7C873", m: "#C97A12", k: "#12302E", r: "#C0504D" };
+const DENTE = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-14 -16H14V2L8 18H2L0 6L-2 18H-8L-14 2Z" fill="#fff" stroke="${CO.t}" stroke-width="${2 / s}" stroke-linejoin="miter"/>`;
+const ESCOVA = (x, y, pasta = 0) => `<g transform="translate(${x} ${y})"><rect width="66" height="8" fill="${CO.t}"/><rect x="66" y="-2" width="28" height="10" fill="${CO.t2}"/>
+  <g fill="#fff" stroke="${CO.t}" stroke-width="1">${[0, 1, 2, 3, 4].map((i) => `<rect x="${68 + i * 5}" y="-12" width="4" height="10"/>`).join("")}</g>
+  ${pasta ? `<rect x="${80 - pasta / 2}" y="${-12 - pasta * 0.7}" width="${pasta}" height="${pasta * 0.7}" fill="${CO.l}" stroke="${CO.a}" stroke-width="1"/>` : ""}</g>`;
+const SETA = (d) => `<path d="${d}" fill="none" stroke="${CO.a}" stroke-width="4" stroke-linejoin="miter" stroke-linecap="square"/>`;
+const PESSOA = (x, y, s, cor) => `<g fill="${cor}"><rect x="${x - 6 * s}" y="${y}" width="${12 * s}" height="${12 * s}"/><rect x="${x - 9 * s}" y="${y + 15 * s}" width="${18 * s}" height="${26 * s}"/></g>`;
+const TXT = (x, y, t, tam = 10, anc = "middle") => `<text x="${x}" y="${y}" font-size="${tam}" font-weight="700" text-anchor="${anc}" fill="currentColor" font-family="inherit">${t}</text>`;
+const FIG = {
+  escova: `${ESCOVA(22, 74, 16)}${DENTE(130, 50, 1.3)}${SETA("M100 34L114 34M114 34L108 28M114 34L108 40")}`,
+  quantidade: `${ESCOVA(8, 48, 5)}${ESCOVA(8, 98, 14)}${TXT(132, 46, "até 3 anos", 9)}${TXT(132, 58, "arroz cru", 9)}${TXT(132, 92, "3 anos ou +", 9)}${TXT(132, 104, "ervilha", 9)}`,
+  faces: `${DENTE(80, 64, 2.2)}${SETA("M28 52V88M28 52L22 58M28 52L34 58")}${SETA("M132 52V88M132 88L126 82M132 88L138 82")}${SETA("M64 16H96M96 16L90 10M96 16L90 22")}`,
+  lingua: `<path d="M30 40H130L142 62L130 92H30L18 62Z" fill="${CO.k}"/><path d="M44 66H116L108 88H52Z" fill="#E58A8A"/><path d="M80 66V84" stroke="#C86B6B" stroke-width="2"/>
+    <g fill="#fff">${[40, 56, 72, 88, 104].map((x) => `<rect x="${x}" y="40" width="14" height="10"/>`).join("")}</g>${SETA("M60 100H100M100 100L94 94M100 100L94 106")}`,
+  cuspir: `<path d="M34 70H126L114 104H46Z" fill="#fff" stroke="${CO.t}" stroke-width="2"/><rect x="74" y="104" width="12" height="8" fill="${CO.t}"/>
+    <rect x="76" y="34" width="8" height="8" fill="${CO.l}"/><rect x="70" y="50" width="6" height="6" fill="${CO.l}"/><rect x="86" y="52" width="6" height="6" fill="${CO.l}"/>${TXT(80, 26, "cuspa", 11)}`,
+  relogio: `<rect x="50" y="22" width="60" height="60" fill="#fff" stroke="${CO.t}" stroke-width="3"/><path d="M80 52V32M80 52H96" stroke="${CO.t}" stroke-width="4" stroke-linecap="square"/>
+    <rect x="77" y="49" width="6" height="6" fill="${CO.a}"/>${TXT(80, 104, "2 minutos", 12)}`,
+  troca: `<g transform="translate(14 70)"><rect width="56" height="8" fill="${CO.t}"/><rect x="56" y="-2" width="26" height="10" fill="${CO.t2}"/>
+    <g fill="#fff" stroke="${CO.t}" stroke-width="1"><rect x="58" y="-12" width="4" height="10" transform="rotate(-25 60 -2)"/><rect x="64" y="-12" width="4" height="10" transform="rotate(-10 66 -2)"/><rect x="70" y="-12" width="4" height="10" transform="rotate(12 72 -2)"/><rect x="76" y="-12" width="4" height="10" transform="rotate(28 78 -2)"/></g></g>
+    <rect x="104" y="34" width="44" height="46" fill="#fff" stroke="${CO.t}" stroke-width="2"/><rect x="104" y="34" width="44" height="12" fill="${CO.t}"/>${TXT(126, 70, "3", 18)}${TXT(126, 98, "meses", 10)}`,
+  fio: `${DENTE(58, 64, 1.7)}${DENTE(102, 64, 1.7)}<path d="M80 30V96" stroke="${CO.a}" stroke-width="3"/><path d="M80 30H64V18M80 96H64V108" stroke="${CO.t}" stroke-width="5" fill="none" stroke-linejoin="miter"/><rect x="40" y="10" width="28" height="10" fill="${CO.t}"/>`,
+  "pos-colo": `<path d="M16 104H144" stroke="${CO.t}" stroke-width="3" opacity=".4"/>
+    <g fill="${CO.a}"><rect x="30" y="34" width="14" height="14"/><rect x="26" y="52" width="22" height="40"/><rect x="26" y="88" width="70" height="14"/></g>
+    <g fill="${CO.t}"><rect x="52" y="64" width="12" height="12"/><rect x="66" y="66" width="56" height="16"/></g><rect x="48" y="58" width="22" height="6" fill="${CO.m}"/>`,
+  "pos-cadeira": `<path d="M16 108H144" stroke="${CO.t}" stroke-width="3" opacity=".4"/>
+    <circle cx="70" cy="86" r="20" fill="none" stroke="${CO.k}" stroke-width="5"/><path d="M50 66H92V70H50ZM88 34H94V70H88Z" fill="${CO.k}"/>
+    <g fill="${CO.t}"><rect x="58" y="30" width="14" height="14"/><rect x="56" y="46" width="20" height="22"/><rect x="40" y="62" width="20" height="8"/></g>
+    ${PESSOA(118, 22, 1.2, CO.a)}<rect x="74" y="34" width="34" height="6" fill="${CO.m}"/>`,
+  "pos-cama": `<path d="M14 92H146V100H14Z" fill="${CO.k}"/><rect x="14" y="100" width="6" height="12" fill="${CO.k}"/><rect x="140" y="100" width="6" height="12" fill="${CO.k}"/>
+    <path d="M20 92L58 54H64L28 92Z" fill="${CO.t2}" opacity=".5"/><path d="M58 76H140V92H40Z" fill="#fff" stroke="#D5E2E0"/>
+    <g fill="${CO.t}"><rect x="34" y="52" width="14" height="14" transform="rotate(20 41 59)"/><path d="M44 72L60 58L70 66V80H54Z"/><rect x="70" y="68" width="62" height="14"/></g>${TXT(98, 40, "cabeceira alta", 10)}`,
+  abridor: `<g transform="rotate(-8 80 60)"><rect x="26" y="44" width="108" height="8" fill="#E3B778"/><rect x="26" y="53" width="108" height="8" fill="#D9A95E"/><rect x="26" y="62" width="108" height="8" fill="#E3B778"/>
+    <rect x="62" y="40" width="40" height="34" fill="#fff" stroke="#D5E2E0" stroke-width="1.5"/><path d="M62 48H102M62 56H102M62 64H102" stroke="#D5E2E0"/></g>${TXT(80, 104, "palitos + gaze + fita", 10)}`,
+  tres: `<rect x="14" y="56" width="64" height="8" fill="${CO.t}"/><rect x="78" y="48" width="40" height="24" fill="${CO.t2}"/>
+    <g fill="#fff" stroke="${CO.t}" stroke-width="1"><rect x="82" y="36" width="32" height="10"/><rect x="82" y="74" width="32" height="10"/><rect x="120" y="50" width="10" height="20"/></g>${DENTE(140, 60, .9)}`,
+  sequencia: [0, 1, 2, 3].map((i) => `<rect x="${8 + i * 38}" y="38" width="30" height="30" fill="#fff" stroke="${CO.t}" stroke-width="2"/>`).join("") +
+    `<rect x="14" y="51" width="16" height="4" fill="${CO.t}"/><rect x="30" y="49" width="6" height="8" fill="${CO.t2}"/>
+     <rect x="56" y="48" width="10" height="10" fill="${CO.l}" stroke="${CO.a}"/>${DENTE(99, 53, .5)}<path d="M136 53l5 5 9-10" stroke="${CO.t}" stroke-width="3" fill="none" stroke-linecap="square"/>
+     ${[0, 1, 2].map((i) => `<path d="M${39 + i * 38} 53H${45 + i * 38}" stroke="${CO.a}" stroke-width="3"/>`).join("")}${TXT(80, 96, "uma figura para cada passo", 10)}`,
+  copo: `<path d="M24 30H64L60 96H28Z" fill="#CFE9F0" stroke="${CO.t}" stroke-width="2"/><path d="M36 64l6 6 12-14" stroke="${CO.t}" stroke-width="4" fill="none" stroke-linecap="square"/>
+    <path d="M96 30H136L132 96H100Z" fill="${CO.l}" stroke="${CO.a}" stroke-width="2"/><rect x="104" y="44" width="10" height="10" fill="#fff"/><rect x="118" y="56" width="10" height="10" fill="#fff"/>
+    <path d="M100 72L132 104M132 72L100 104" stroke="${CO.r}" stroke-width="4"/>${TXT(44, 112, "água", 10)}`,
+  gaze: `${DENTE(112, 56, 1.5)}<path d="M18 70H86V82H18Z" fill="${CO.a}"/><rect x="62" y="64" width="30" height="24" fill="#fff" stroke="#D5E2E0" stroke-width="2"/><path d="M70 64V88M78 64V88M86 64V88" stroke="#D5E2E0"/>`,
+  protese: `<path d="M40 28H120L116 108H44Z" fill="#E6F3F7" stroke="${CO.t}" stroke-width="2"/><path d="M40 50H120" stroke="${CO.t}" stroke-width="1" opacity=".4"/>
+    <path d="M56 70H104V96H92V80H68V96H56Z" fill="#E8A0A0"/><g fill="#fff" stroke="#C86B6B" stroke-width="1">${[58, 66, 74, 82, 90, 98].map((x) => `<rect x="${x}" y="62" width="7" height="9"/>`).join("")}</g>`,
+  alerta: `${DENTE(56, 62, 2)}<path d="M108 24L142 90H74Z" fill="${CO.l}" stroke="${CO.a}" stroke-width="3" stroke-linejoin="miter"/><rect x="104" y="44" width="8" height="26" fill="${CO.k}"/><rect x="104" y="76" width="8" height="8" fill="${CO.k}"/>`,
+  lupa: `${DENTE(66, 62, 2)}<rect x="62" y="48" width="8" height="8" fill="${CO.k}" opacity=".7"/><circle cx="106" cy="50" r="22" fill="rgba(255,255,255,.4)" stroke="${CO.t}" stroke-width="5"/><path d="M122 66L142 86" stroke="${CO.t}" stroke-width="8"/>`,
+  leite: `<path d="M38 30H90L86 104H42Z" fill="#fff" stroke="${CO.t}" stroke-width="2"/><path d="M40 50H88L86 104H42Z" fill="#F7F4EC"/>${DENTE(64, 78, .9)}
+    <rect x="104" y="40" width="44" height="44" fill="#fff" stroke="${CO.t}" stroke-width="3"/><path d="M126 62V48M126 62H138" stroke="${CO.t}" stroke-width="3"/>${TXT(126, 100, "até 1 hora", 10)}`,
+  mamadeira: `<path d="M50 40H82V106H50Z" fill="#fff" stroke="${CO.t}" stroke-width="2"/><path d="M56 26H76L80 40H52Z" fill="${CO.l}"/><path d="M52 60H80V104H52Z" fill="#F7F4EC"/>
+    ${TXT(118, 52, "Zz", 22)}<path d="M100 70L136 106M136 70L100 106" stroke="${CO.r}" stroke-width="4"/>`,
+};
+const fig = (k, cls = "fig") => FIG[k] ? `<svg class="${cls}" viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" rx="20" fill="var(--brand-soft)"/>${FIG[k].replaceAll("${CO.line}", "#D5E2E0")}</svg>` : "";
+const GRUPOS = [["dia", "Higiene do dia a dia"], ["cuidador", "Para quem cuida"], ["habitos", "Rotina e alimentação"], ["ajuda", "Quando buscar ajuda"]];
 const GUIAS = [
-  { id: "escovacao", ic: "dente", tit: "Escovação com flúor", res: "Quantidade de creme dental e frequência", corpo: [
-      "Escove os dentes pelo menos duas vezes ao dia, uma delas antes de dormir.",
-      "Use creme dental com flúor na quantidade indicada pelo dentista para a idade. Para crianças pequenas, a quantidade é bem menor que a de adultos.",
-      "Escove também a língua e a linha da gengiva, com movimentos suaves." ] },
-  { id: "posicao", ic: "maos", tit: "Posição que dá segurança", res: "Como apoiar quem tem dificuldade de colaborar", corpo: [
-      "Com a pessoa sentada ou deitada, apoie a cabeça no colo ou no braço do cuidador, por trás.",
-      "Assim você enxerga melhor a boca e a pessoa se sente amparada.",
-      "Peça ao dentista para mostrar a melhor posição para o seu caso." ] },
-  { id: "rotina", ic: "calendario", tit: "Rotina previsível", res: "Ajuda para pessoas com autismo e outras condições", corpo: [
-      "Escove sempre no mesmo horário e lugar, com o mesmo passo a passo.",
-      "Use apoio visual: uma sequência de figuras com cada etapa da escovação.",
-      "Comece com pouco tempo e aumente aos poucos, elogiando cada avanço." ] },
-  { id: "acucar", ic: "copo", tit: "Açúcar entre as refeições", res: "O que aumenta o risco de cárie", corpo: [
-      "Doces, sucos e mamadeira com açúcar ao longo do dia aumentam o risco de cárie.",
-      "Prefira concentrar o açúcar nas refeições e oferecer água entre elas.",
-      "Alguns remédios em xarope têm açúcar: pergunte ao médico sobre alternativas." ] },
-  { id: "sinais", ic: "lupa", tit: "Quando procurar o dentista", res: "Sinais para marcar uma avaliação", corpo: [
-      "Manchas escuras ou buracos nos dentes.",
-      "Dor ao comer, recusa de alimentos duros ou mudança de comportamento ao mastigar.",
-      "Sangramento frequente da gengiva ou mau hálito persistente." ] },
+  { id: "escovacao", grupo: "dia", fig: "escova", tit: "Escovação passo a passo", res: "Quantidade de creme dental, tempo e como escovar", tempo: 3,
+    porque: "A escovação com creme dental com flúor é a forma mais eficaz de prevenir a cárie. Para muitas pessoas com deficiência, quem escova é o cuidador, e alguns ajustes simples tornam isso mais fácil e seguro.",
+    passos: [
+      { fig: "quantidade", t: "Use creme dental com flúor, na quantidade certa", d: "Escolha um creme com 1.000 a 1.500 ppm de flúor (está escrito na embalagem). Até 3 anos: o tamanho de um grão de arroz cru. A partir de 3 anos: o tamanho de um grão de ervilha." },
+      { fig: "faces", t: "Escove todos os lados dos dentes", d: "Lado de fora, lado de dentro e a parte de cima, que mastiga. Movimentos curtos e suaves, inclinando a escova na direção da gengiva." },
+      { fig: "lingua", t: "Escove também a língua", d: "Passe a escova da parte de trás para a frente, com cuidado para não provocar ânsia." },
+      { fig: "relogio", t: "Cerca de 2 minutos, duas vezes ao dia", d: "Uma das escovações deve ser antes de dormir, a mais importante. Uma música ou um timer ajudam a marcar o tempo." },
+      { fig: "cuspir", t: "Cuspa o excesso, sem enxaguar muito", d: "Deixar um pouco do creme na boca prolonga a proteção do flúor. Quem não consegue cuspir: use menos creme e retire o excesso com uma gaze." },
+      { fig: "troca", t: "Troque a escova a cada 3 meses", d: "Ou antes, se as cerdas estiverem abertas. Prefira escova macia, de cabeça pequena." } ],
+    dica: "Se a pessoa não aceita a escova, comece só com a escova molhada, sem creme, por poucos segundos. Aumente aos poucos.",
+    atencao: "Até por volta dos 8 anos, e sempre que a pessoa não tiver coordenação para escovar sozinha, um adulto deve escovar ou revisar a escovação." },
+  { id: "fio", grupo: "dia", fig: "fio", tit: "Fio dental", res: "Limpar entre os dentes, onde a escova não alcança", tempo: 2,
+    porque: "A cárie e a inflamação da gengiva costumam começar entre os dentes. O fio dental limpa esse espaço.",
+    passos: [
+      { fig: "fio", t: "Use uma vez por dia", d: "De preferência à noite, antes da escovação." },
+      { fig: "fio", t: "O porta-fio facilita para o cuidador", d: "É um cabinho com o fio já esticado, vendido em farmácias. Dá para usar com uma mão só, mantendo os dedos fora da boca." },
+      { fig: "faces", t: "Passe o fio pelos dois lados de cada espaço", d: "Encoste o fio em um dente, suba e desça com cuidado, depois no dente vizinho. Não force contra a gengiva." } ],
+    dica: "Um pouco de sangramento nos primeiros dias é comum quando a gengiva está inflamada. Se continuar por mais de uma semana, procure a UBS.",
+    atencao: "Se a pessoa morde com força ou não tolera, não insista: converse com o dentista sobre outras opções." },
+  { id: "protese", grupo: "dia", fig: "protese", tit: "Dentadura e prótese", res: "Limpeza da prótese e da boca", tempo: 2,
+    porque: "A prótese acumula restos de comida e placa como os dentes. Limpar a prótese e a boca evita mau hálito, feridas e fungos.",
+    passos: [
+      { fig: "escova", t: "Limpe a prótese fora da boca, todos os dias", d: "Use escova (pode ser uma específica para prótese) e sabão neutro ou de coco. Creme dental comum pode riscar a prótese. Faça sobre uma pia com água ou uma toalha, para ela não quebrar se cair." },
+      { fig: "gaze", t: "Limpe a boca e a gengiva", d: "Com escova macia ou gaze umedecida, limpe gengiva, céu da boca e língua." },
+      { fig: "protese", t: "Tire a prótese para dormir", d: "Guarde em um copo com água limpa, tampado. Isso descansa a gengiva." } ],
+    dica: "Coloque e retire a prótese sempre do mesmo jeito, explicando cada passo. Isso dá segurança a quem tem dificuldade de entender.",
+    atencao: "Feridas na boca que não cicatrizam em 15 dias, ou prótese que machuca, precisam de avaliação na UBS." },
+  { id: "posicao", grupo: "cuidador", fig: "pos-cadeira", tit: "Posições que dão segurança", res: "Como apoiar quem tem dificuldade de colaborar", tempo: 3,
+    porque: "Uma boa posição deixa a pessoa amparada, ajuda o cuidador a enxergar a boca e diminui o risco de engasgo.",
+    passos: [
+      { fig: "pos-colo", t: "Criança: deitada com a cabeça no seu colo", d: "Sente-se no chão ou no sofá e apoie a cabeça da criança no colo. Assim você vê bem a boca e as suas mãos ficam livres." },
+      { fig: "pos-cadeira", t: "Cadeira de rodas: fique atrás", d: "Trave as rodas. Fique atrás da cadeira e apoie a cabeça da pessoa contra o seu corpo, com um braço. Com a outra mão, escove." },
+      { fig: "pos-cama", t: "Na cama: cabeceira alta e cabeça de lado", d: "Eleve a cabeceira e vire a cabeça levemente de lado, para a saliva escorrer e não ir para a garganta." } ],
+    dica: "Se precisar, peça ajuda a outra pessoa: uma apoia a cabeça e segura as mãos com carinho, a outra escova.",
+    atencao: "Nunca segure a pessoa à força. Se ela fica muito agitada, pare, acalme e tente mais tarde. Peça ao dentista para mostrar a melhor posição para o seu caso." },
+  { id: "boca", grupo: "cuidador", fig: "abridor", tit: "Quando é difícil abrir a boca", res: "Abridor de boca caseiro e escova de 3 cabeças", tempo: 3,
+    porque: "Algumas pessoas mordem sem querer ou não conseguem manter a boca aberta. Há recursos simples para escovar sem riscos para os dedos do cuidador.",
+    passos: [
+      { fig: "abridor", t: "Faça um abridor de boca caseiro", d: "Junte 3 ou 4 palitos de sorvete, enrole com gaze e prenda com fita. Coloque entre os dentes de trás, de um lado, e escove o outro lado. Depois troque." },
+      { fig: "tres", t: "Escova de 3 cabeças", d: "Ela limpa a frente, o lado de dentro e a parte de cima ao mesmo tempo, e diminui o tempo de escovação." },
+      { fig: "faces", t: "Comece pelos dentes da frente", d: "São mais fáceis de alcançar. Vá para os de trás aos poucos, com pausas." } ],
+    dica: "Toque o rosto, depois os lábios, antes de entrar com a escova. Avisar o que vai acontecer ajuda a pessoa a se preparar.",
+    atencao: "Nunca coloque os dedos entre os dentes. Se a pessoa tem reflexo de mordida forte, converse com o dentista do CEO." },
+  { id: "acamado", grupo: "cuidador", fig: "pos-cama", tit: "Quem está acamado ou usa sonda", res: "A boca também precisa de cuidado", tempo: 2,
+    porque: "Mesmo quem não come pela boca forma placa nos dentes. Sem limpeza, essas bactérias podem ir para o pulmão e causar pneumonia.",
+    passos: [
+      { fig: "pos-cama", t: "Cabeceira alta e cabeça de lado", d: "Isso protege contra engasgo durante a limpeza." },
+      { fig: "gaze", t: "Use escova macia ou gaze umedecida em água", d: "Limpe dentes, gengiva, bochechas e língua pelo menos duas vezes ao dia. Use pouquíssimo creme dental e retire o excesso com gaze." },
+      { fig: "cuspir", t: "Mantenha os lábios hidratados", d: "Lábios ressecados racham e doem. Use hidratante labial." } ],
+    dica: "Combine o horário da limpeza da boca com outros cuidados do dia, como a troca de roupa, para virar rotina.",
+    atencao: "Se houver tosse ou engasgo durante a limpeza, pare e eleve mais a cabeceira. Converse com a equipe de saúde sobre a técnica certa." },
+  { id: "rotina", grupo: "habitos", fig: "sequencia", tit: "Rotina previsível", res: "Ajuda para pessoas com autismo e outras condições", tempo: 3,
+    porque: "Saber o que vai acontecer diminui a ansiedade. Uma rotina sempre igual torna a escovação mais aceita com o tempo.",
+    passos: [
+      { fig: "relogio", t: "Mesmo horário, mesmo lugar, mesma ordem", d: "Repita a escovação sempre do mesmo jeito, todos os dias." },
+      { fig: "sequencia", t: "Use apoio visual", d: "Uma sequência de figuras com cada passo (pegar a escova, pôr o creme, escovar, terminar) ajuda a pessoa a antecipar o que vem." },
+      { fig: "escova", t: "Respeite a sensibilidade", d: "Algumas pessoas se incomodam com o sabor ou a espuma: um creme de sabor suave e com pouca espuma pode ajudar. Deixe a pessoa conhecer a escova antes." },
+      { fig: "relogio", t: "Comece curto e elogie cada avanço", d: "Poucos segundos no início está ótimo. Aumente aos poucos e termine com algo de que a pessoa goste." } ],
+    dica: "Antes da primeira consulta, pergunte no CEO se é possível fazer uma visita só para conhecer o lugar e a equipe.",
+    atencao: "Mudanças bruscas de comportamento na hora de comer ou escovar podem ser sinal de dor. Veja o guia “Sinais de alerta”." },
+  { id: "acucar", grupo: "habitos", fig: "copo", tit: "Açúcar e alimentação", res: "O que aumenta o risco de cárie", tempo: 2,
+    porque: "Não é só a quantidade de açúcar: o que mais causa cárie é comer ou beber açúcar muitas vezes ao longo do dia.",
+    passos: [
+      { fig: "copo", t: "Entre as refeições, ofereça água", d: "Doces, sucos e refrigerantes ao longo do dia mantêm os dentes sob ataque. Prefira deixar o açúcar para as refeições." },
+      { fig: "mamadeira", t: "Não durma com mamadeira de leite ou suco", d: "Durante o sono, a saliva diminui e o açúcar fica parado nos dentes." },
+      { fig: "alerta", t: "Atenção aos remédios em xarope", d: "Muitos têm açúcar. Pergunte ao médico se há versão sem açúcar e, se possível, escove ou ofereça água depois." } ],
+    dica: "Alguns remédios deixam a boca seca, o que aumenta o risco de cárie. Ofereça água várias vezes ao dia.",
+    atencao: "Não troque refeições por lanches doces como recompensa. Prefira elogios, brincadeiras ou atividades de que a pessoa goste." },
+  { id: "sinais", grupo: "ajuda", fig: "lupa", tit: "Sinais de alerta", res: "Quando marcar uma avaliação ou buscar urgência", tempo: 2,
+    porque: "Muitas pessoas com deficiência não conseguem dizer que sentem dor. Por isso, observar a boca e o comportamento é essencial.",
+    passos: [
+      { fig: "lupa", t: "Olhe a boca uma vez por semana", d: "Com boa luz, procure manchas brancas ou escuras, buracos, gengiva vermelha ou inchada e feridas." },
+      { fig: "alerta", t: "Observe o comportamento", d: "Recusar comida, mastigar só de um lado, levar a mão ao rosto, bater no rosto, irritação ou dificuldade para dormir podem ser dor de dente." },
+      { fig: "alerta", t: "Procure a UBS se notar", d: "Manchas ou buracos nos dentes, sangramento frequente da gengiva, mau hálito que não passa ou ferida que não cicatriza em 15 dias." } ],
+    dica: "Tire uma foto quando notar algo diferente. Ela ajuda o dentista a entender como estava.",
+    atencao: "Urgência: inchaço no rosto, febre com dor de dente, ou dificuldade para engolir ou respirar. Procure um pronto-socorro na hora ou ligue 192." },
+  { id: "acidente", grupo: "ajuda", fig: "leite", tit: "Queda ou pancada nos dentes", res: "O que fazer se um dente quebrar ou sair", tempo: 2,
+    porque: "Quedas são mais comuns em quem tem convulsões ou dificuldade de equilíbrio. Agir rápido pode salvar o dente.",
+    passos: [
+      { fig: "leite", t: "Dente permanente que saiu: guarde no leite", d: "Segure pela parte branca, nunca pela raiz. Se estiver sujo, enxágue rapidamente com água, sem esfregar. Coloque em um copo com leite ou soro fisiológico." },
+      { fig: "alerta", t: "Procure atendimento imediatamente", d: "O ideal é ser atendido em até 1 hora. Vá a um pronto-socorro ou à UBS e leve o dente." },
+      { fig: "faces", t: "Dente de leite: não recoloque", d: "Leve a criança para avaliação. Recolocar um dente de leite pode prejudicar o dente permanente que está nascendo." } ],
+    dica: "Se a pessoa usa protetor bucal ou tem crises frequentes, converse com o dentista sobre proteção para os dentes.",
+    atencao: "Se houve pancada forte na cabeça, desmaio, vômito ou sangramento que não para, procure o pronto-socorro ou ligue 192 antes de qualquer coisa." },
 ];
+const textoGuia = (g) => `${g.tit}. ${g.porque} ${g.passos.map((p, i) => `Passo ${i + 1}: ${p.t}. ${p.d}`).join(" ")} Dica: ${g.dica} Atenção: ${g.atencao}`.slice(0, 1990);
 const FAQ = [
   ["O Porta Certa marca consulta?", "Não. Ele orienta sobre qual serviço procurar e como pedir o encaminhamento no SUS. A marcação é feita pela UBS ou pela regulação."],
   ["Posso ir direto ao CEO ou ao hospital?", "Não. O CEO recebe por encaminhamento da UBS, e o hospital, por encaminhamento do CEO, via regulação do SUS."],
@@ -931,16 +1072,22 @@ T.caminho = () => ({ titulo: "Como funciona", voltar: true, html: `<section clas
   <a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">Começar orientação</a></section>` });
 
 T.cuidados = () => ({ titulo: "Cuidados em casa", voltar: true, html: `<section class="tela">
-  <div class="secao"><span class="eyebrow">Guias</span><h1>Cuidados em casa</h1><p class="muted">Orientações práticas para o dia a dia.</p></div>
-  <div class="lista-menu">${GUIAS.map((g) => `<a class="linha-item" href="#guia-${g.id}"><span class="ic">${ic(g.ic)}</span><span class="txt"><strong>${esc(g.tit)}</strong><span class="peq muted">${esc(g.res)}</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</div>
-  ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}</section>` });
+  <div class="secao"><span class="eyebrow">Guias ilustrados</span><h1>Cuidados em casa</h1><p class="muted">Passo a passo para cuidar da boca de quem tem deficiência, com dicas para quem cuida.</p></div>
+  <a class="cuid-destaque" href="#guia-escovacao">${fig("escova")}<span><span class="eyebrow">Comece por aqui</span><strong>Escovação passo a passo</strong><span class="peq muted">6 passos · 3 min de leitura</span></span></a>
+  ${GRUPOS.map(([k, nome]) => `<div class="secao"><h2>${nome}</h2><div class="cuid-lista">${GUIAS.filter((g) => g.grupo === k).map((g) => `<a class="cuid-item" href="#guia-${g.id}">${fig(g.fig, "fig fig-mini")}<span class="txt"><strong>${esc(g.tit)}</strong><span class="peq muted">${esc(g.res)}</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</div></div>`).join("")}
+  ${aviso("Baseado nos guias do Ministério da Saúde para a saúde bucal da pessoa com deficiência. Conteúdo em revisão pela equipe clínica. Não substitui a orientação do dentista.")}</section>` });
 T.guia = (id) => {
   const g = GUIAS.find((x) => x.id === id) || GUIAS[0], i = GUIAS.indexOf(g), prox = GUIAS[(i + 1) % GUIAS.length];
   return { titulo: "Cuidados em casa", voltar: "cuidados", html: `<section class="tela artigo">
-    <div class="secao"><span class="eyebrow">Guia ${i + 1} de ${GUIAS.length}</span><h1>${esc(g.tit)}</h1><p class="muted">${esc(g.res)}</p></div>
-    <div class="cartao"><ol>${g.corpo.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
-    ${aviso("Conteúdo de exemplo, em revisão pela equipe clínica.")}
-    <a class="linha-item" href="#guia-${prox.id}"><span class="ic">${ic(prox.ic)}</span><span class="txt"><span class="eyebrow">Próximo guia</span><strong>${esc(prox.tit)}</strong></span><span class="seta">${ic("seta")}</span></a></section>` };
+    <div class="guia-heroi">${fig(g.fig)}</div>
+    <div class="secao"><span class="eyebrow">Guia ${i + 1} de ${GUIAS.length} · ${g.tempo} min de leitura</span><h1>${esc(g.tit)}</h1><p class="muted">${esc(g.res)}</p></div>
+    ${tts ? `<button class="btn btn-sec btn-bloco" data-acao="ouvir-guia" data-guia="${g.id}">${ic("som")}${falando ? "Parar" : "Ouvir este guia"}</button>` : ""}
+    <div class="cartao"><h2>Por que é importante</h2><p>${esc(g.porque)}</p></div>
+    <ol class="passos-guia">${g.passos.map((p, k) => `<li class="passo-g">${fig(p.fig)}<div><span class="eyebrow">Passo ${k + 1}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></li>`).join("")}</ol>
+    <div class="cartao dica-cuid"><h2>${ic("ajuda")}Dica para quem cuida</h2><p>${esc(g.dica)}</p></div>
+    ${aviso(g.atencao)}
+    <p class="peq muted">Fonte: Ministério da Saúde, Guia de Atenção à Saúde Bucal da Pessoa com Deficiência (2019) e Guia de Recomendações para o Uso de Fluoretos (2009). Conteúdo em revisão pela equipe clínica.</p>
+    <a class="cuid-item" href="#guia-${prox.id}">${fig(prox.fig, "fig fig-mini")}<span class="txt"><span class="eyebrow">Próximo guia</span><strong>${esc(prox.tit)}</strong></span><span class="seta">${ic("seta")}</span></a></section>` };
 };
 
 const barraAcess = () => `<div class="acess" role="group" aria-label="Acessibilidade">
@@ -955,7 +1102,7 @@ T.assistente = () => {
   const miniSvc = (ids) => ids && ids.length ? `<div class="svc-mini">${ids.map(porId).filter(Boolean).map((x) => `<a class="linha-item" href="#servico-${x.id}"><span class="ic">${ic(x.tipo === "hospital" ? "hospital" : x.tipo === "ceo" ? "dente" : "escola")}</span><span class="txt"><strong>${esc(x.nome)}</strong><span class="peq muted">${TIPO[x.tipo]} · ${esc(x.bairro)} · ${km(x)}</span></span><span class="seta">${ic("seta")}</span></a>`).join("")}</div>` : "";
   const bolhaIa = (m, i) => `<div class="bloco-ia"><div class="msg ia">${esc(m.content)}</div>${miniSvc(m.servicos)}${tts ? `<button class="ouvir-msg" data-ouvir-msg="${i}" aria-pressed="${E.falandoMsg === i}">${ic("som")}${E.falandoMsg === i ? "Parar" : "Ouvir"}</button>` : ""}</div>`;
   return { aba: "assistente", titulo: "Assistente", html: `<section class="tela">
-    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">Assistente com IA</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p>
+    ${E.chat.length ? "" : `<div class="secao"><span class="eyebrow">${iaPronta === false ? "Assistente guiado · funciona sem login" : "Assistente com IA"}</span><h1>Oi! Estou aqui para ajudar.</h1><p class="muted">Conte com calma o que está acontecendo. Vou fazer algumas perguntas para entender o caso e indicar o melhor caminho no SUS. Não faço diagnóstico.</p>
       ${tts ? `<button class="ouvir-pergunta" data-acao="ouvir-intro">${ic("som")}Ouvir como funciona</button>` : ""}</div>
       ${dit ? `<div class="falar-grande"><button class="mic-grande" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar com o assistente"}">${ic("mic")}</button><strong>${ouvindo ? "Estou ouvindo… toque para terminar" : "Toque e fale"}</strong><span class="peq" style="opacity:.85">Se preferir, é só falar em vez de escrever.</span></div>` : ""}
       <div class="sugestoes">${sug.map((x) => `<button data-sugestao="${esc(x)}">${ic("ajuda")}<span>${esc(x)}</span></button>`).join("")}
@@ -969,6 +1116,7 @@ T.assistente = () => {
       <div class="chips">${PERGUNTAS.filter((q) => E.casoChat[q.id]).map((q) => `<span class="selo">${esc(q.opcoes.find((o) => o.v === E.casoChat[q.id])?.t || "")}</span>`).join("")}</div>
       <button class="btn btn-pri btn-bloco" data-acao="caminho-chat">${ic("rota")}Ver meu caminho no SUS</button></div>` : ""}
     ${ultimo && ultimo.role === "assistant" && dit ? `<button class="falar-de-novo" data-acao="ditar" aria-pressed="${ouvindo}">${ic("mic")}${ouvindo ? "Estou ouvindo… toque para enviar" : "Responder falando"}</button>` : ""}
+    ${iaPronta === false && !E.demo && E.chat.length ? `<p class="peq muted modo-guiado">${ic("ajuda")}<span>Modo guiado: o assistente segue as perguntas da orientação, sem inteligência artificial. Para conversar livremente com a IA, abra o link com uma conta do Claude.</span></p>` : ""}
     <p id="ia-status" class="peq muted" role="status" hidden></p>
     <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua mensagem</label><textarea id="pergunta" rows="1" placeholder="${ouvindo ? "Ouvindo…" : "Escreva ou fale"}"></textarea>
       ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a mensagem"}">${ic("mic")}</button>` : ""}
@@ -1031,7 +1179,8 @@ function esperaClaude(ms = 10000) {
     const h = setInterval(() => { if (window.claude || Date.now() - t0 > ms) { clearInterval(h); ok(window.claude || null); } }, 150); });
 }
 async function usa(nome) { try { const c = await esperaClaude(); return c ? await c.use(nome) : null; } catch { return null; } }
-async function garanteSample() { if (!sample) sample = await usa("sample"); return sample; }
+let iaPronta = null;
+async function garanteSample() { if (!sample) sample = await usa("sample"); iaPronta = !!sample; return sample; }
 (async () => { await garanteSample(); if (rota().nome === "assistente") desenhar(true); })();
 /* Plano B de voz: quando a voz do Claude não existe (iPhone, app do Claude no celular), usa a voz do próprio aparelho. */
 function vozDoAparelho() {
@@ -1059,8 +1208,20 @@ function vozDoAparelho() {
       });
     } };
 }
-(async () => { tts = (await usa("tts")) || vozDoAparelho(); if (tts && rota().nome === "assistente") desenhar(true);
-  if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (!falando && E.falandoMsg >= 0) { E.falandoMsg = -1; if (rota().nome === "assistente") marcaOuvir(); } if (rota().nome === "resultado") desenhar(true); }); if (rota().nome === "resultado") desenhar(true); } })();
+/* Pronúncia: a voz lê siglas letra por letra ou junta errado. "CEO" se fala "Céo". */
+const paraFala = (t) => String(t).replace(/\bCEOs?\b/g, "Céo").replace(/\bUBS\b/g, "U B S");
+const comPronuncia = (v) => v && { speak: (t, o) => v.speak(paraFala(t), o), stop: () => v.stop(), onState: (f) => v.onState(f) };
+const COM_VOZ = ["assistente", "resultado", "guia", "orientacao"];
+function ligaVoz(v) {
+  tts = comPronuncia(v); if (!tts) return;
+  tts.onState(({ state }) => { const antes = falando; falando = state === "speaking";
+    if (!falando && E.falandoMsg >= 0) { E.falandoMsg = -1; if (rota().nome === "assistente") marcaOuvir(); }
+    if (antes !== falando && ["resultado", "guia"].includes(rota().nome)) desenhar(true); });
+  setTimeout(() => { try { if (COM_VOZ.includes(rota().nome) && rota().nome !== "orientacao") desenhar(true); } catch {} }, 0);
+}
+// A voz do aparelho fica pronta na hora; se a voz do Claude chegar, ela passa a ser usada.
+const vozLocal = vozDoAparelho(); if (vozLocal) ligaVoz(vozLocal);
+(async () => { const v = await usa("tts"); if (v) { if (vozLocal) vozLocal.stop(); ligaVoz(v); } })();
 let ditTexto = "", ditSilencio = null, ditEnviando = false;
 function mostraDitado(parcial) { const c = $("#pergunta"); if (c) c.value = (ditTexto + (parcial ? " " + parcial : "")).trim(); }
 function armaSilencio() {
@@ -1175,15 +1336,83 @@ function erroIA(code) {
   if (code === "refused") return "Não consegui responder a essa pergunta. Tente escrever de outro jeito.";
   return "Não consegui responder agora. Tente de novo.";
 }
+
+/* ---------- Modo guiado: assistente sem login, sem IA ----------
+   Quando a IA não está disponível (sem conta do Claude), o assistente conversa pelas mesmas
+   perguntas da orientação e entende palavras-chave do que a pessoa escreve ou fala. Funciona sem internet. */
+const ORDEM_G = ["quem", "situacao", "cadeira", "tentou", "regiao"];
+const FALA_G = {
+  quem: "Para quem é o atendimento: uma criança, um adolescente ou um adulto?",
+  situacao: "E o que está acontecendo agora? Tem dor forte, inchaço ou sangramento, ou é uma consulta ou um tratamento?",
+  cadeira: "Quando vai ao dentista, a pessoa consegue ficar sentada na cadeira e colaborar?",
+  tentou: "Vocês já tentaram tratar num CEO, o Centro de Especialidades Odontológicas, sem conseguir terminar?",
+  regiao: "Em que região da cidade vocês moram?",
+};
+const BAIRROS = { leste: "itaquera|guaianases|sao mateus|penha|tatuape|itaim paulista|cidade tiradentes|ermelino|mooca|vila prudente|aricanduva|sapopemba", norte: "santana|tucuruvi|brasilandia|freguesia do o|perus|pirituba|jacana|tremembe|casa verde|vila maria", sul: "santo amaro|capao|grajau|jabaquara|campo limpo|interlagos|parelheiros|m boi|cidade ademar|ipiranga|vila mariana|socorro", oeste: "lapa|pinheiros|butanta|perdizes|jaguare|rio pequeno|raposo", centro: "\\bse\\b|republica|bela vista|liberdade|bom retiro|consolacao|cambuci|bras" };
+function extraiG(texto, aguardando) {
+  const t = " " + semAcento(texto) + " ", d = {};
+  for (const q of PERGUNTAS) for (const o of q.opcoes) if (t.includes(" " + semAcento(o.t) + " ") || semAcento(texto).trim() === semAcento(o.t)) d[q.id] = o.v;
+  const idade = t.match(/(\d{1,3}) anos?/);
+  if (idade) { const n = +idade[1]; d.quem = n < 13 ? "crianca" : n < 18 ? "adolescente" : "adulto"; }
+  else if (/crianca|bebe|nenem|menin[oa]|filh[oa] pequen|\bfilh[oa]\b|net[oa]/.test(t)) d.quem = d.quem || "crianca";
+  if (/adolescente/.test(t)) d.quem = "adolescente";
+  if (/adulto|idos[oa]|\bmae\b|\bpai\b|\bavo\b|esposa|marido|irma|\btio\b|\btia\b|senhor/.test(t)) d.quem = "adulto";
+  if (/dor forte|muita dor|inchac|inchad|sangr|febre|quebrou|caiu o dente|pancada|bateu a boca/.test(t)) d.situacao = "urgencia";
+  else if (/encaminhamento|guia de|pedido do dentista|encaminhad/.test(t)) d.situacao = "encaminhado";
+  else if (/carie|canal|extra|arrancar|tirar (o |um )?dente|gengiva|tratamento|tratar|buraco|\bdor\b|obtura|restaura/.test(t)) d.situacao = "tratamento";
+  else if (/consulta|limpeza|avaliac|revisao|primeira vez|nunca foi|prevenc/.test(t)) d.situacao = "rotina";
+  if (/nao deixa|nao consegue|nao aceita|nao colabora|agita|agressiv|nao para quiet|morde|grita|chora muito|so (com )?anestesia|sedad|nao abre a boca/.test(t)) d.cadeira = "nao";
+  else if (/com ajuda|com paciencia|adapta|com calma|com apoio|mais ou menos|as vezes|segurando|com jeito|demora/.test(t)) d.cadeira = "ajuda";
+  else if (/consegue|colabora|tranquil|fica sentad|aceita bem|sem problema/.test(t) && !/nao consegue/.test(t)) d.cadeira = "sim";
+  if (/ja tentou|tentou e nao|nao conseguiu terminar|ja fomos ao ceo|ja foi ao ceo/.test(t)) d.tentou = "sim";
+  if (/ainda nao|nunca (foi|fomos|tentou)|nao tentou/.test(t)) { if (aguardando === "tentou" || /ceo/.test(t)) d.tentou = "nao"; }
+  for (const [r, rx] of Object.entries(BAIRROS)) if (new RegExp(rx).test(t)) d.regiao = r;
+  for (const r of ["norte", "sul", "leste", "oeste", "centro"]) if (new RegExp("\\b(zona )?" + r + "\\b").test(t)) d.regiao = r;
+  if (aguardando === "tentou" && !d.tentou) { if (/^\s*sim\b/.test(t)) d.tentou = "sim"; else if (/^\s*nao\b/.test(t)) d.tentou = "nao"; }
+  if (aguardando === "cadeira" && !d.cadeira) { if (/^\s*sim\b/.test(t)) d.cadeira = "sim"; else if (/^\s*nao\b/.test(t)) d.cadeira = "nao"; }
+  return d;
+}
+const faltaG = (c) => ORDEM_G.find((k) => !c[k] && !(k === "tentou" && c.cadeira !== "nao" && c.situacao !== "encaminhado"));
+function respostaGuiada(texto) {
+  const n = semAcento(texto);
+  if (/comecar de novo|recomecar/.test(n)) { E.casoChat = {}; E.aguardaG = "quem"; return { texto: "Claro, vamos recomeçar. " + FALA_G.quem, opcoes: PERGUNTAS[0].opcoes.map((o) => o.t), servicos: [] }; }
+  const antes = { ...E.casoChat }, novo = extraiG(texto, E.aguardaG);
+  E.casoChat = { ...E.casoChat, ...novo };
+  const c = E.casoChat, entendeu = Object.keys(novo).some((k) => novo[k] !== antes[k]);
+  if (c.regiao) E.regiao = c.regiao;
+  const prox = faltaG(c);
+  let pre = "";
+  if (!Object.keys(antes).length) pre = "Obrigado por contar. Vou fazer algumas perguntas rápidas para indicar o melhor caminho. ";
+  else if (!entendeu) pre = "Desculpe, não entendi bem. Pode tocar em uma das respostas abaixo. ";
+  else pre = ["Entendi. ", "Certo, obrigado. ", "Anotado. "][Object.keys(c).length % 3];
+  if (novo.situacao === "urgencia" && antes.situacao !== "urgencia") pre += "Dor forte, inchaço ou sangramento precisam de atenção hoje: procure a UBS ou um pronto-socorro. Se houver dificuldade para respirar ou engolir, ligue 192. ";
+  if (prox) {
+    E.aguardaG = prox;
+    const q = PERGUNTAS.find((x) => x.id === prox);
+    return { texto: pre + FALA_G[prox], opcoes: q.opcoes.map((o) => o.t), servicos: [] };
+  }
+  E.aguardaG = null;
+  const r = { ...c, tentou: c.tentou || "nao" }, nv = nivel(r), N = NIVEIS[nv];
+  const ceo = filtrar("ceo")[0], hosp = filtrar("hospital")[0];
+  const lista = nv === "n3" ? [ceo, hosp] : nv === "urg" ? [] : filtrar("ceo").slice(0, 2);
+  const perto = nv === "n3" ? ` O caminho começa no CEO: perto de vocês fica o ${ceo.nome}. De lá, pedem o encaminhamento para o hospital.` : nv === "urg" ? "" : ` Perto de vocês fica o ${ceo.nome}.`;
+  return { texto: `${pre}Pronto, já entendi o caso. ${N.tit}.${perto} Toque em "Ver meu caminho no SUS" para ver o passo a passo e o que levar.`, opcoes: ["Ver meu caminho no SUS", "Começar de novo"], servicos: lista.map((x) => x.id) };
+}
+function responderGuiado(texto) {
+  const r = respostaGuiada(texto);
+  E.chat.push({ role: "assistant", content: r.texto, opcoes: r.opcoes.slice(0, 4), servicos: r.servicos });
+  desenhar(true); if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
+  const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
+}
 async function perguntar(texto) {
   texto = (texto || "").trim();
   if (!texto) return;
   if (/^ver meu caminho/i.test(semAcento(texto)) && casoCompleto(E.casoChat)) { verCaminhoChat(); return; }
   if (!sample && !E.demo) {
     const b = $("#btn-enviar"); if (b) b.disabled = true;
-    await garanteSample();
+    if (iaPronta !== false) await Promise.race([garanteSample(), new Promise((r) => setTimeout(r, 2500))]);
     if (b) b.disabled = false;
-    if (!sample) { avisoSemIA("O assistente não abriu neste aparelho."); return; }
+
   }
   if (tts && falando) tts.stop();
   if (dit && ouvindo) { E.peloMic = false; clearTimeout(ditSilencio); try { await dit.stop(); } catch {} }
@@ -1194,6 +1423,7 @@ async function perguntar(texto) {
   bolha.className = "msg ia"; bolha.innerHTML = '<span class="digitando" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">O assistente está pensando</span>';
   $("#chat").append(bolha); bolha.scrollIntoView({ block: "end", behavior: "smooth" });
   $("#btn-enviar").disabled = true;
+  if (!E.demo && !sample) { await new Promise((r) => setTimeout(r, 700)); responderGuiado(texto); return; }
   if (E.demo) {
     const rot = roteiroDemo(), p = rot[Math.min(E.demoPasso, rot.length - 1)]; E.demoPasso++;
     await new Promise((r) => setTimeout(r, 900));
@@ -1216,10 +1446,11 @@ async function perguntar(texto) {
     desenhar(true);
     if (E.vozAuto && tts) falarMsg(E.chat.length - 1);
   } catch (e) {
-    if (e && e.text) E.chat.push({ role: "assistant", content: separaOpcoes(e.text).texto, opcoes: [] }); else E.chat.pop();
+    const semIA = ["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(e && e.code);
+    if (e && e.text && !semIA) E.chat.push({ role: "assistant", content: separaOpcoes(e.text).texto, opcoes: [] }); else if (!semIA) E.chat.pop();
     desenhar(true);
     const code = e && e.code;
-    if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) { sample = null; avisoSemIA(erroIA(code)); }
+    if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) { sample = null; iaPronta = false; if (E.chat[E.chat.length - 1]?.role !== "user") E.chat.push({ role: "user", content: texto }); responderGuiado(texto); return; }
     else { const st = $("#ia-status"); st.hidden = false; st.textContent = erroIA(code); }
   }
   const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
@@ -1401,6 +1632,9 @@ document.addEventListener("click", async (ev) => {
     case "demo": iniciarDemo(); break;
     case "sair-demo": sairDemo(); break;
     case "caminho-chat": verCaminhoChat(); break;
+    case "ouvir-guia": { const g = GUIAS.find((x) => x.id === d.guia); if (!tts || !g) break;
+      if (falando) { tts.stop(); break; }
+      tts.speak(textoGuia(g), VOZ()).catch(() => {}); break; }
     case "ouvir-intro": if (tts) tts.speak(INTRO_FALADA, VOZ()).catch(() => {}); break;
     case "ouvir-pergunta": { if (!tts) break; const q = PERGUNTAS[E.passo];
       tts.speak(`${q.titulo} ${q.ajuda} As opções são: ${q.opcoes.map((o, i) => `${i + 1}, ${o.t}${o.d ? ", " + o.d : ""}`).join(". ")}.`, VOZ()).catch(() => {}); break; }
