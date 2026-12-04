@@ -306,6 +306,8 @@ a.linha-item:active, a.svc:active, .tile:active, .caso:active { transform: scale
 .aval-op:active { transform: scale(.95); }
 .aval-op[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
 .aval .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.dica-mic { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; } .dica-mic svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.ia-aviso .acoes-ia { display: grid; gap: 8px; margin-top: 10px; }
 .caso-pronto .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .falar-de-novo { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; width: 100%; border-radius: 999px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: var(--brand-ink); font-weight: 700; font-size: 1.02em; box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 28%, transparent); transition: transform .25s var(--spring); }
 .falar-de-novo:active { transform: scale(.97); }
@@ -970,7 +972,8 @@ T.assistente = () => {
     <p id="ia-status" class="peq muted" role="status" hidden></p>
     <form class="enviar" id="form-chat"><label for="pergunta" class="sr">Sua mensagem</label><textarea id="pergunta" rows="1" placeholder="${ouvindo ? "Ouvindo…" : "Escreva ou fale"}"></textarea>
       ${dit ? `<button class="btn btn-sec mic" type="button" data-acao="ditar" aria-pressed="${ouvindo}" aria-label="${ouvindo ? "Parar de ouvir" : "Falar a mensagem"}">${ic("mic")}</button>` : ""}
-      <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form></section>` };
+      <button class="btn btn-pri" type="submit" id="btn-enviar" aria-label="Enviar">${ic("enviar")}</button></form>
+    ${dit ? "" : `<p class="dica-mic peq muted">${ic("mic")}<span>Prefere falar? Toque na caixa de mensagem e use o <strong>microfone do teclado</strong> do celular. Depois toque em enviar.</span></p>`}</section>` };
 };
 
 T.mais = () => ({ titulo: "Mais", voltar: true, html: `<section class="tela">
@@ -1022,8 +1025,41 @@ T.fontes = () => ({ titulo: "Fontes dos dados", voltar: "mais", html: `<section 
 
 /* ---------- Assistente e voz ---------- */
 let sample = null, tts = null, dit = null, falando = false, ouvindo = false;
-(async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch { sample = null; } })();
-(async () => { try { tts = window.claude ? await window.claude.use("tts") : null; } catch { tts = null; }
+/* No celular, o window.claude pode chegar alguns segundos depois do app abrir. Espera até 10 s antes de desistir. */
+function esperaClaude(ms = 10000) {
+  return new Promise((ok) => { if (window.claude) return ok(window.claude); const t0 = Date.now();
+    const h = setInterval(() => { if (window.claude || Date.now() - t0 > ms) { clearInterval(h); ok(window.claude || null); } }, 150); });
+}
+async function usa(nome) { try { const c = await esperaClaude(); return c ? await c.use(nome) : null; } catch { return null; } }
+async function garanteSample() { if (!sample) sample = await usa("sample"); return sample; }
+(async () => { await garanteSample(); if (rota().nome === "assistente") desenhar(true); })();
+/* Plano B de voz: quando a voz do Claude não existe (iPhone, app do Claude no celular), usa a voz do próprio aparelho. */
+function vozDoAparelho() {
+  const ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === "undefined") return null;
+  const ouv = []; let atual = null;
+  const avisa = (state, reason) => ouv.forEach((f) => { try { f({ state, reason }); } catch {} });
+  const escolhe = () => { const v = ss.getVoices(); return v.find((x) => /pt[-_]BR/i.test(x.lang)) || v.find((x) => /^pt/i.test(x.lang)) || null; };
+  // O iPhone só libera a voz depois de um toque: "destrava" no primeiro toque na tela.
+  const destrava = () => { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; ss.speak(u); } catch {} document.removeEventListener("click", destrava, true); };
+  document.addEventListener("click", destrava, true);
+  return { aparelho: true,
+    onState(f) { ouv.push(f); },
+    stop() { if (atual) { const a = atual; atual = null; a.rej({ code: "stopped", reason: "viewer_stopped" }); } ss.cancel(); avisa("idle", "viewer_stopped"); },
+    speak(texto, o = {}) {
+      if (atual) { const a = atual; atual = null; a.rej({ code: "stopped", reason: "replaced" }); }
+      ss.cancel();
+      return new Promise((res, rej) => {
+        const u = new SpeechSynthesisUtterance(String(texto).slice(0, 2000));
+        u.lang = "pt-BR"; const v = escolhe(); if (v) u.voice = v; u.rate = o.rate || 1;
+        const eu = { res, rej }; atual = eu;
+        u.onstart = () => avisa("speaking");
+        u.onend = () => { if (atual === eu) { atual = null; avisa("idle", "completed"); res(); } };
+        u.onerror = (e) => { if (atual === eu) { atual = null; avisa("idle", "error"); rej({ code: "error", message: e.error }); } };
+        ss.speak(u);
+      });
+    } };
+}
+(async () => { tts = (await usa("tts")) || vozDoAparelho(); if (tts && rota().nome === "assistente") desenhar(true);
   if (tts) { tts.onState(({ state }) => { falando = state === "speaking"; if (!falando && E.falandoMsg >= 0) { E.falandoMsg = -1; if (rota().nome === "assistente") marcaOuvir(); } if (rota().nome === "resultado") desenhar(true); }); if (rota().nome === "resultado") desenhar(true); } })();
 let ditTexto = "", ditSilencio = null, ditEnviando = false;
 function mostraDitado(parcial) { const c = $("#pergunta"); if (c) c.value = (ditTexto + (parcial ? " " + parcial : "")).trim(); }
@@ -1039,7 +1075,7 @@ async function enviarDitado() {
   E.peloMic = false; ditTexto = ""; ditEnviando = false;
   if (txt) perguntar(txt); else if (rota().nome === "assistente") desenhar(true);
 }
-(async () => { try { dit = window.claude ? await window.claude.use("dictation") : null; } catch { dit = null; }
+(async () => { dit = await usa("dictation"); if (dit && rota().nome === "assistente") desenhar(true);
   if (dit) {
     dit.onPartial(({ text }) => { mostraDitado(text); armaSilencio(); });
     dit.onFinal(({ text }) => { ditTexto = (ditTexto + " " + text).trim(); mostraDitado(""); armaSilencio(); });
@@ -1126,8 +1162,15 @@ function falarMsg(i) {
 function marcaOuvir() {
   document.querySelectorAll("[data-ouvir-msg]").forEach((b) => { const on = +b.dataset.ouvirMsg === E.falandoMsg; b.setAttribute("aria-pressed", String(on)); b.innerHTML = ic("som") + (on ? "Parar" : "Ouvir"); });
 }
+function avisoSemIA(msg) {
+  const st = $("#ia-status"); if (!st) return;
+  st.hidden = false; st.className = "cartao ia-aviso";
+  st.innerHTML = `<p><strong>${esc(msg)}</strong></p><p class="peq muted">Para conversar com o assistente, abra este link no app do Claude ou no navegador Chrome, com a sua conta do Claude conectada. Enquanto isso, você pode:</p>
+    <div class="acoes-ia"><a class="btn btn-pri btn-bloco" href="#orientacao" data-acao="nova">${ic("doc")}Começar orientação (2 min)</a><button class="btn btn-sec btn-bloco" data-acao="demo">${ic("play")}Ver uma conversa de exemplo</button></div>`;
+  st.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 function erroIA(code) {
-  if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) return "O assistente não está disponível nesta visualização.";
+  if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) return "O assistente não está liberado neste aparelho.";
   if (code === "rate_limited") return "Muitas perguntas seguidas. Tente de novo daqui a pouco.";
   if (code === "refused") return "Não consegui responder a essa pergunta. Tente escrever de outro jeito.";
   return "Não consegui responder agora. Tente de novo.";
@@ -1136,7 +1179,12 @@ async function perguntar(texto) {
   texto = (texto || "").trim();
   if (!texto) return;
   if (/^ver meu caminho/i.test(semAcento(texto)) && casoCompleto(E.casoChat)) { verCaminhoChat(); return; }
-  if (!sample && !E.demo) { const st = $("#ia-status"); if (st) { st.hidden = false; st.textContent = "O assistente funciona quando o app é aberto no Claude, com sessão iniciada. Você pode ver uma conversa de exemplo."; } return; }
+  if (!sample && !E.demo) {
+    const b = $("#btn-enviar"); if (b) b.disabled = true;
+    await garanteSample();
+    if (b) b.disabled = false;
+    if (!sample) { avisoSemIA("O assistente não abriu neste aparelho."); return; }
+  }
   if (tts && falando) tts.stop();
   if (dit && ouvindo) { E.peloMic = false; clearTimeout(ditSilencio); try { await dit.stop(); } catch {} }
   ditTexto = "";
@@ -1170,7 +1218,9 @@ async function perguntar(texto) {
   } catch (e) {
     if (e && e.text) E.chat.push({ role: "assistant", content: separaOpcoes(e.text).texto, opcoes: [] }); else E.chat.pop();
     desenhar(true);
-    const st = $("#ia-status"); st.hidden = false; st.textContent = erroIA(e && e.code);
+    const code = e && e.code;
+    if (["not_granted", "sampling_disabled", "capability_disabled", "not_declared"].includes(code)) { sample = null; avisoSemIA(erroIA(code)); }
+    else { const st = $("#ia-status"); st.hidden = false; st.textContent = erroIA(code); }
   }
   const c = $("#chat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "end" });
 }
